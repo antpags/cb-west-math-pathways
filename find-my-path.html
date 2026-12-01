@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#0b0b0a" name="theme-color"/>
+<meta content="Find a personalized, source-grounded CB West mathematics pathway based on current placement, performance, goals, and interests." name="description"/>
+<title>Find My Path | CB West Mathematics</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="site.webmanifest" rel="manifest"/>
+<link href="styles.css" rel="stylesheet"/>
+<script defer="" src="app.js"></script>
+<script defer="" src="find-my-path.js"></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div aria-hidden="true" class="reading-progress"><span></span></div>
+<header class="site-header" data-header="">
+<div class="nav-shell">
+<a aria-label="CB West Mathematics Pathways home" class="brand" href="index.html">
+<img alt="Central Bucks West circular logo" class="brand-logo" height="499" src="assets/W%20Logo%20No%20Background.png" width="499"/>
+<span class="brand-copy"><strong>CB West</strong><small>Mathematics Pathways</small></span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="menu-button" type="button"><span class="menu-label">Menu</span><span aria-hidden="true" class="menu-lines"><i></i><i></i></span></button>
+<nav aria-label="Main navigation" id="site-nav"><a href="pathways.html">Explore Pathways</a><a aria-current="page" href="find-my-path.html">Find My Path</a><a href="build-pathway.html">Build My Plan</a><a href="courses.html">Courses</a><a href="planning.html">Guidance</a><a class="nav-cta" href="advanced.html">Advanced Courses</a></nav>
+</div>
+</header>
+<main id="main">
+<section class="page-hero pathfinder-hero">
+<div class="page-hero-inner reveal">
+<p class="detail-kicker">Personalized planning engine</p>
+<h1>Find My Path</h1>
+<p>Answer a short set of questions about current placement, performance, pace, and interests. The engine will identify a source-grounded four-year route, show the eligibility checkpoint, and create a plan that can be opened in the drag-and-drop builder.</p>
+<div class="detail-action-row"><a class="button button-gold" href="#pathfinder">Begin the questionnaire ↓</a><a class="button button-ghost" href="pathways.html">Review all pathways</a></div>
+</div>
+</section>
+<section class="section section-parchment pathfinder-section" id="pathfinder">
+<div class="pathfinder-layout">
+<aside aria-label="Questionnaire progress" class="pathfinder-progress">
+<div class="pathfinder-progress-head"><span>Find My Path</span><strong id="path-step-count">Step 1 of 5</strong></div>
+<ol>
+<li class="is-active" data-progress-step="1"><span>01</span><div><strong>Starting point</strong><small>Current eighth-grade course</small></div></li>
+<li data-progress-step="2"><span>02</span><div><strong>Readiness</strong><small>Grade and recommendation</small></div></li>
+<li data-progress-step="3"><span>03</span><div><strong>Direction</strong><small>Postsecondary interests</small></div></li>
+<li data-progress-step="4"><span>04</span><div><strong>Learning fit</strong><small>Pace and workload</small></div></li>
+<li data-progress-step="5"><span>05</span><div><strong>Priorities</strong><small>Topics and electives</small></div></li>
+</ol>
+<div aria-label="Questionnaire progress" aria-valuemax="5" aria-valuemin="1" aria-valuenow="1" class="pathfinder-progress-bar" id="path-progress" role="progressbar"><span id="path-progress-fill"></span></div>
+<p>This engine supports planning. It does not make placement decisions or override district prerequisites.</p>
+</aside>
+<form class="pathfinder-form" id="pathfinder-form" novalidate="">
+<fieldset class="path-question is-active" data-question="1">
+<legend tabindex="-1"><span>Step 1</span>Which mathematics course is the student completing in eighth grade?</legend>
+<p class="question-help">Choose the course shown on the student’s current schedule.</p>
+<div class="answer-grid answer-grid-three">
+<label class="answer-card"><input name="start" required="" type="radio" value="2825"/><span><small>Academic entry</small><strong>Academic Math 8</strong><em>Building toward Algebra 1</em></span></label>
+<label class="answer-card"><input name="start" type="radio" value="2915"/><span><small>Accelerated entry</small><strong>Accelerated Algebra 1</strong><em>Algebra 1 completed in middle school</em></span></label>
+<label class="answer-card"><input name="start" type="radio" value="2800"/><span><small>Advanced entry</small><strong>Advanced Geometry</strong><em>Algebra 1 and Geometry completed</em></span></label>
+</div>
+</fieldset>
+<fieldset class="path-question" data-question="2" hidden="">
+<legend tabindex="-1"><span>Step 2</span>What is the student’s current performance and recommendation status?</legend>
+<p class="question-help">This determines which ninth-grade transitions are documented as available.</p>
+<div class="readiness-inputs">
+<label><span>Current grade</span><select name="grade" required=""><option value="">Choose grade</option><option value="97">A+ (97%+)</option><option value="93">A (93%+)</option><option value="90">A- (90%+)</option><option value="87">B+ (87%+)</option><option value="83">B (83%+)</option><option value="80">B- (80%+)</option><option value="77">C+ (77%+)</option><option value="73">C (73%+)</option><option value="70">C- (70%+)</option><option value="67">D+ (67%+)</option><option value="63">D (63%+)</option><option value="60">D- (60%+)</option><option value="59">Below D-</option></select></label>
+<label class="recommendation-answer"><input name="recommendation" type="checkbox"/><span><strong>Teacher recommendation is documented</strong><small>Select only if a teacher has indicated support for the proposed level.</small></span></label>
+</div>
+</fieldset>
+<fieldset class="path-question" data-question="3" hidden="">
+<legend tabindex="-1"><span>Step 3</span>Which direction currently feels most relevant?</legend>
+<p class="question-help">This shapes the later-course recommendation; it does not lock the student into a career.</p>
+<div class="answer-grid answer-grid-two">
+<label class="answer-card"><input name="goal" required="" type="radio" value="stem"/><span><small>Calculus-oriented</small><strong>Engineering, science, mathematics, or medicine</strong><em>Prioritize advanced functions and calculus preparation</em></span></label>
+<label class="answer-card"><input name="goal" type="radio" value="data"/><span><small>Evidence-oriented</small><strong>Data, social science, business, or research</strong><em>Prioritize statistics, interpretation, and quantitative reasoning</em></span></label>
+<label class="answer-card"><input name="goal" type="radio" value="computing"/><span><small>Computing-oriented</small><strong>Computer science or cybersecurity</strong><em>Maintain the math sequence and identify eligible CS additions</em></span></label>
+<label class="answer-card"><input name="goal" type="radio" value="applied"/><span><small>Application-oriented</small><strong>Practical mathematics or an open direction</strong><em>Prioritize a durable foundation and flexible senior options</em></span></label>
+</div>
+</fieldset>
+<fieldset class="path-question" data-question="4" hidden="">
+<legend tabindex="-1"><span>Step 4</span>What pace and level of challenge is the best fit now?</legend>
+<p class="question-help">The engine will never recommend a level that bypasses the documented prerequisite.</p>
+<div class="answer-grid answer-grid-three">
+<label class="answer-card"><input name="pace" required="" type="radio" value="steady"/><span><small>Foundation first</small><strong>Steady and supported</strong><em>Favor depth, consistency, and a manageable pace</em></span></label>
+<label class="answer-card"><input name="pace" type="radio" value="accelerated"/><span><small>Faster sequence</small><strong>Accelerated college preparation</strong><em>Move faster when the prerequisite is securely met</em></span></label>
+<label class="answer-card"><input name="pace" type="radio" value="ap"/><span><small>Most advanced</small><strong>Honors and AP preparation</strong><em>Prioritize the highest documented route currently available</em></span></label>
+</div>
+</fieldset>
+<fieldset class="path-question" data-question="5" hidden="">
+<legend tabindex="-1"><span>Step 5</span>Which experiences should the recommendation emphasize?</legend>
+<p class="question-help">Choose at least one. These preferences affect optional courses and the explanation—not prerequisite eligibility.</p>
+<div class="priority-grid">
+<label><input name="interest" type="checkbox" value="calculus"/><span><strong>Calculus</strong><small>Change, functions, and advanced STEM preparation</small></span></label>
+<label><input name="interest" type="checkbox" value="statistics"/><span><strong>Statistics</strong><small>Data, probability, study design, and inference</small></span></label>
+<label><input name="interest" type="checkbox" value="coding"/><span><strong>Programming</strong><small>Java, Python, algorithms, and computational thinking</small></span></label>
+<label><input name="interest" type="checkbox" value="cyber"/><span><strong>Cybersecurity</strong><small>Networks, cryptography, vulnerabilities, and risk</small></span></label>
+<label><input name="interest" type="checkbox" value="applications"/><span><strong>Applied mathematics</strong><small>Real-world quantitative decisions and problem solving</small></span></label>
+<label><input name="extra" type="checkbox" value="yes"/><span><strong>Optional second math or CS course</strong><small>Show eligible additions when schedule space permits</small></span></label>
+</div>
+</fieldset>
+<div class="pathfinder-controls">
+<button class="path-back" hidden="" id="path-back" type="button">← Back</button>
+<p class="path-form-error" id="path-form-error" role="alert"></p>
+<button aria-disabled="true" class="button button-gold" disabled="" id="path-next" type="button">Continue →</button>
+<button aria-disabled="true" class="button button-gold" disabled="" hidden="" id="path-submit" type="submit">Find My Path →</button>
+</div>
+</form>
+</div>
+</section>
+<section aria-live="polite" class="path-results-section" hidden="" id="path-results">
+<div class="path-results-shell">
+<div class="result-hero">
+<div><p class="eyebrow">Recommended starting route</p><span class="result-status" id="result-status"></span><h2 id="result-title"></h2><p id="result-summary"></p></div>
+<div class="result-actions"><a class="button button-gold" href="build-pathway.html" id="open-builder-result">Open in Builder →</a><button class="button button-ghost" id="share-path-result" type="button">Share recommendation</button><button class="result-restart" id="restart-path" type="button">Start over</button></div>
+</div>
+<div class="result-grid">
+<section class="result-panel result-plan-panel"><div class="result-panel-head"><span>Four-year route</span><strong id="result-route-label"></strong></div><div class="result-plan" id="result-plan"></div></section>
+<section class="result-panel"><div class="result-panel-head"><span>Why this route</span></div><ul class="result-list" id="result-reasons"></ul></section>
+<section class="result-panel"><div class="result-panel-head"><span>Eligibility checkpoint</span></div><div class="result-eligibility" id="result-eligibility"></div></section>
+<section class="result-panel"><div class="result-panel-head"><span>Optional additions</span></div><div class="result-electives" id="result-electives"></div></section>
+</div>
+<aside class="result-boundary"><strong>Recommendation boundary</strong><p>The engine uses the supplied 2027–2028 district prerequisites to determine documented entry points. Goals, pace, and interests shape the suggested route and optional courses, but they do not override placement rules. Final placement remains a teacher/counselor decision.</p></aside>
+</div>
+</section>
+<div aria-live="polite" class="site-toast" id="site-toast" role="status"></div>
+</main>
+<footer>
+<div class="footer-main"><a class="brand footer-brand" href="index.html"><img alt="Central Bucks West circular logo" class="brand-logo" height="499" src="assets/W%20Logo%20No%20Background.png" width="499"/><span class="brand-copy"><strong>CB West</strong><small>Mathematics Pathways</small></span></a><p>An unofficial planning guide based on the supplied 2027–2028 district documents. Confirm final placement with the teacher or counselor.</p></div>
+<div class="footer-links"><a href="build-pathway.html">Build My Plan</a><a href="planning.html#sources">Source documents</a><a href="#top">Back to top ↑</a></div>
+<div class="footer-bottom"><span>Central Bucks High School West · Doylestown, Pennsylvania</span><span>Family planning guide · 2027–2028</span></div>
+</footer>
+</body>
+</html>

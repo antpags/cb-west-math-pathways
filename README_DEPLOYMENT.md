@@ -5,8 +5,9 @@ A static, multi-page planning website for Central Bucks High School West mathema
 ## Pages
 
 - `index.html` — focused landing page
-- `build-pathway.html` — drag-and-drop four-year sequence builder, validation, and sharing
-- `pathways.html` — Academic, Accelerated, and Honors/AP pathway diagrams
+- `pathways.html` — animated Academic, Accelerated, and Honors/AP pathway diagrams
+- `find-my-path.html` — five-step recommendation engine with source-grounded routes, eligibility checkpoints, optional courses, sharing, and direct builder integration
+- `build-pathway.html` — drag-and-drop Build My Plan workspace with validation and sharing
 - `courses.html` — searchable 29-course catalog and comparison drawer
 - `planning.html` — graduation, placement, and counselor guidance plus district sources
 - `advanced.html` — advanced-course directory
@@ -25,6 +26,10 @@ The pathway builder supports:
 - Per-course grade and teacher-recommendation controls
 - Transition-by-transition prerequisite validation based on the supplied 2027–2028 district documents
 - URL-based shareable plans
+
+The primary planning sequence is **Explore Pathways → Find My Path → Build My Plan**.
+
+The Find My Path engine requires a response at every step. Continue stays disabled until the active step is complete; Back preserves prior answers; and the final action appears only after the last required selection. The engine uses current placement, grade, recommendation status, goals, pace, and interests to select among documented entry routes. Preference inputs shape recommendations but never override a district prerequisite. Results can be shared by URL or opened directly in the builder.
 
 The website also supports keyboard navigation, reduced motion, responsive layouts, and native HTML controls.
 
