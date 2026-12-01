@@ -106,15 +106,21 @@ function profileFromForm() {
 }
 
 function planItem(id, grade, rec = false, year) {
-  return { instance:`find-${year}-${id}`, id, grade, rec };
+  return { instance:`find-${year}-${id}`, id, year, track:1, start:1, grade, rec };
 }
 function makePlan(entries) {
   const plan = {9:[],10:[],11:[],12:[]};
-  entries.forEach(([year,id,grade=83,rec=false]) => plan[year].push(planItem(id,grade,rec,year)));
+  entries.forEach(([year,id,grade=83,rec=false]) => {
+    const item=planItem(id,grade,rec,year);
+    const c=window.CBWestSimulator?.get(id);
+    const used=plan[year].filter(x=>x.track===1).reduce((n,x)=>n+(window.CBWestSimulator?.get(x.id)?.blocks||2),0);
+    item.start=Math.min(used+1,Math.max(1,5-(c?.blocks||2)));
+    plan[year].push(item);
+  });
   return plan;
 }
 function planToBuilder(profile, entries) {
-  return { v:1, start:{id:profile.start,grade:profile.grade,rec:profile.recommendation}, plan:makePlan(entries) };
+  return { v:3, start:{id:profile.start,grade:profile.grade,rec:profile.recommendation}, view:profile.pace==='steady'?'standard':profile.pace==='accelerated'?'accelerated':'all', plan:makePlan(entries) };
 }
 function entry(year, id, note) { return {year,id,title:FIND_COURSES[id],note}; }
 
@@ -152,12 +158,14 @@ function recommend(profile) {
 
   if (profile.start === '2825') {
     if (profile.grade < 60) {
-      blocked = true;
       status = 'review';
-      statusLabel = 'Counselor review required';
-      title = 'The supplied documents do not support an automatic next-course recommendation.';
-      summary = 'Academic Algebra 1A requires a D- in Academic Math 8 or Math Transition Committee approval. Because the entered grade is below D-, placement must be resolved through the school process.';
-      eligibility = 'Discuss Math Transition Committee review and the appropriate ninth-grade placement with the current teacher or counselor.';
+      statusLabel = 'Math Transition Committee review required';
+      routeType = 'academic';
+      title = 'Required Grade 9 Algebra 1A → Algebra 1B sequence';
+      entries = [[9,'2540',83],[9,'2640',83],[10,'2645',83],[11,'2141',83],[12,'2541',83]];
+      summary = 'The local placement assumption requires Academic Algebra 1A in Semester 1 followed by Academic Algebra 1B in Semester 2 of Grade 9. Because the entered grade is below D-, Algebra 1A placement still requires Math Transition Committee approval under the district prerequisite.';
+      eligibility = 'Grade 9 sequence is mandatory locally; official Algebra 1A eligibility requires D- in Academic Math 8 or Math Transition Committee approval.';
+      reasons.push('Academic Algebra 1A and Algebra 1B are scheduled sequentially in Grade 9 and may not be bypassed by equivalency or optional courses.');
     } else if (profile.grade >= 90 && profile.recommendation && profile.pace !== 'steady') {
       routeType = 'accelerated';
       title = 'Accelerated Algebra–Geometry pathway';
@@ -169,11 +177,11 @@ function recommend(profile) {
     } else {
       routeType = 'academic';
       title = 'Academic foundation pathway';
-      entries = [[9,'2540',83],[10,'2640',83],[11,'2645',83],[12,'2141',83]];
-      summary = 'This route follows the published Academic Algebra 1A → Algebra 1B → Academic Geometry → Academic Algebra 2 sequence.';
+      entries = [[9,'2540',83],[9,'2640',83],[10,'2645',83],[11,'2141',83],[12,'2541',83]];
+      summary = 'The local Grade 9 placement assumption requires Academic Algebra 1A in Semester 1 followed by Academic Algebra 1B in Semester 2, then Academic Geometry and Academic Algebra 2. Grade 12 may use Applied Mathematics or Statistics and Data Analysis when the selected option’s prerequisite is satisfied.';
       eligibility = 'Academic Algebra 1A: Academic Math 8 with D- (60%+) or Math Transition Committee approval. The entered grade meets the grade threshold.';
       reasons.push('The route begins with the documented Academic Math 8 continuation.');
-      reasons.push('The two-course Algebra 1 sequence prioritizes a complete foundation before Geometry and Algebra 2.');
+      reasons.push('The required paired Grade 9 Algebra 1A → Algebra 1B sequence fills the first year before Geometry and Algebra 2.');
       if (profile.grade >= 90 && !profile.recommendation && profile.pace !== 'steady') alternate = 'Accelerated Algebra 1 becomes a documented option only when teacher recommendation is also present.';
       if (profile.grade >= 90 && profile.recommendation && profile.pace === 'steady') alternate = 'The accelerated entry is documented as available, but the selected pace preference favors the academic route.';
     }
@@ -275,7 +283,7 @@ function renderRecommendation(rec) {
   document.querySelector('#result-plan').innerHTML = rec.planEntries.length ? rec.planEntries.map((item,index) => `<article><span>Grade ${item.year}</span><strong>${pathEsc(item.title)}</strong><small>${pathEsc(item.note)}</small>${index < rec.planEntries.length - 1 ? '<i aria-hidden="true">→</i>' : ''}</article>`).join('') : '<div class="no-engine-plan"><strong>Placement review comes first.</strong><p>The engine will not create a sequence that begins with an unsupported transition.</p></div>';
   document.querySelector('#result-reasons').innerHTML = rec.reasons.length ? rec.reasons.map(reason => `<li>${pathEsc(reason)}</li>`).join('') : '<li>Complete a placement conversation before selecting a route.</li>';
   document.querySelector('#result-eligibility').innerHTML = `<span class="eligibility-icon" data-status="${rec.status}">${rec.blocked ? '!' : '✓'}</span><div><strong>${rec.blocked ? 'Placement must be resolved' : 'Starting transition supported'}</strong><p>${pathEsc(rec.eligibility)}</p></div>`;
-  document.querySelector('#result-electives').innerHTML = rec.electives.length ? rec.electives.map(item => `<article><strong>${pathEsc(item.title)}</strong><span>${pathEsc(item.when)}</span><p>${pathEsc(item.why)}</p></article>`).join('') : '<p class="no-electives">Optional courses will appear after a documented starting route is available.</p>';
+  renderPersonalizedOptions(rec);
   const builderLink = document.querySelector('#open-builder-result');
   if (rec.builderData) {
     builderLink.hidden = false;
@@ -283,6 +291,15 @@ function renderRecommendation(rec) {
   } else builderLink.hidden = true;
   resultsSection.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
 }
+
+const COURSE_LINKS={'2102':'ap-calculus-ab.html','2200':'ap-calculus-bc.html','2601':'ap-statistics.html','2105':'calculus-3.html','2003':'computer-science.html','2004':'computer-science.html','2000':'computer-science.html','2007':'computer-science.html','2005':'computer-science.html','2009':'computer-science.html'};
+function optionBuckets(rec){
+  if(!rec.builderData||!window.CBWestSimulator)return{now:[],later:[],doubling:[]};
+  return window.CBWestSimulator.classifyOptions(rec.builderData.plan,rec.builderData.start,rec.builderData.view||'all');
+}
+function optionCard(option,category){const c=option.course,when=option.year?`Earliest: Grade ${option.year}`:'Prerequisite not yet reached';return `<article class="personal-option" data-option="${c.id}"><div><span>${pathEsc(when)}</span><strong>${pathEsc(c.title)}</strong><small>${c.weeks} weeks · ${category==='doubling'?'Requires a same-year sequential fit':'Fits current pathway horizon'}</small></div><p>${pathEsc(option.why)}</p><div class="option-actions"><button type="button" data-add-option="${c.id}" data-year="${option.year||''}">Add to Plan</button><a href="courses.html?compare=${c.id}">Compare</a><a href="${COURSE_LINKS[c.id]||`courses.html?search=${encodeURIComponent(c.title)}`}">View Course</a><button type="button" data-why-option="${c.id}" aria-expanded="false">Why is this available?</button></div><div class="option-why" data-why="${c.id}" hidden>${pathEsc(option.why)} Official prerequisite: ${pathEsc(window.CBWestSimulator.rules[c.id]?.text||'None listed.')}</div></article>`}
+function renderPersonalizedOptions(rec){const host=document.querySelector('#result-electives'),b=optionBuckets(rec);const groups=[['now','Eligible Now'],['later','Eligible Later'],['doubling','Possible Through Doubling']];host.innerHTML=rec.blocked?'<p class="no-electives">Optional recommendations begin after placement is resolved.</p>':groups.map(([k,label])=>`<section class="option-group"><h3>${label}<span>${b[k].length}</span></h3>${b[k].length?b[k].slice(0,5).map(o=>optionCard(o,k)).join(''):'<p class="no-electives">No additional options in this category yet.</p>'}</section>`).join('')}
+document.querySelector('#result-electives')?.addEventListener('click',event=>{const why=event.target.closest('[data-why-option]');if(why){const box=document.querySelector(`[data-why="${why.dataset.whyOption}"]`),open=box.hidden;box.hidden=!open;why.setAttribute('aria-expanded',String(open));return}const add=event.target.closest('[data-add-option]');if(!add||!currentRecommendation?.builderData)return;const c=window.CBWestSimulator.get(add.dataset.addOption),year=Number(add.dataset.year);if(!year){showPathToast('Complete the prerequisite in the plan before adding this course.');return}const fit=window.CBWestSimulator.firstFit(currentRecommendation.builderData.plan,c,year,true);if(!fit){showPathToast('No block-schedule capacity is available in that year.');return}currentRecommendation.builderData.plan[year].push({instance:`opt-${year}-${c.id}-${Date.now()}`,id:c.id,year,track:fit.track,start:fit.start,grade:83,rec:false});document.querySelector('#open-builder-result').href=`build-pathway.html?plan=${encodeData(currentRecommendation.builderData)}`;renderPersonalizedOptions(currentRecommendation);showPathToast(`${c.title} added to the builder plan.`)});
 
 form?.addEventListener('submit', event => {
   event.preventDefault();
