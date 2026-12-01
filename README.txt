@@ -26,6 +26,8 @@ The semester-aware block-schedule simulator supports:
 - Keyboard-accessible grade selection and **Add** buttons
 - Move earlier/later and previous/next grade buttons
 - Course removal
+
+- Flow-based course editors that expand the grade row and page, with complete Expected Grade, Recommendation, timing, and removal controls accessible by keyboard
 - Per-course grade and teacher-recommendation controls
 - Transition-by-transition prerequisite validation based on the supplied 2027–2028 district documents
 - Chronological same-lane double-up validation, collision handling, AP Calculus pairing restrictions, and the MP1 CS → MP2–MP4 Calculus pattern
