@@ -232,7 +232,8 @@ document.querySelectorAll(".choice-card").forEach(button => {
 const grid = document.querySelector("#course-grid");
 const count = document.querySelector("#results-count");
 const search = document.querySelector("#course-search");
-let activeFilter = "all";
+let activeFilter = new URLSearchParams(window.location.search).get("filter") || "all";
+if (!["all","core","advanced","data","cs","support"].includes(activeFilter)) activeFilter = "all";
 
 function safe(text) {
   return String(text).replace(/[&<>'"]/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[char]));
@@ -516,6 +517,13 @@ document.querySelectorAll(".choice-card").forEach(item => {
 });
 renderPlan(initialPlan);
 renderPathwayMap("academic");
+if (activeFilter !== "all") {
+  document.querySelectorAll(".filter-button").forEach(item => {
+    const active = item.dataset.filter === activeFilter;
+    item.classList.toggle("is-active", active);
+    item.setAttribute("aria-pressed", String(active));
+  });
+}
 renderCourses();
 
 // Deep links from the simulator option actions.

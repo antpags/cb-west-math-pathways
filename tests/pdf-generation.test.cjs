@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const test=require('node:test');
+global.window={};
+eval(fs.readFileSync(path.join(__dirname,'..','plan-pdf.js'),'utf8'));
+const sample={generatedOn:'December 2, 2026',startingPoint:'Accelerated Algebra 1',startingDetail:'Final grade 90% | recommendation documented',mathCredits:'5.5',minimumMet:true,creditNote:'4.5 mathematics course credits plus 1.0 of 1.5 Computer Science credits apply toward the four-credit minimum. Total scheduled credit: 6.0.',grades:[{year:9,eligibleCredits:'1',courses:[{title:'Accelerated Geometry',start:1,end:2,credits:1,type:'math'}]},{year:10,eligibleCredits:'2',courses:[{title:'Accelerated Algebra 2',start:1,end:2,credits:1,type:'math'},{title:'Precalculus/Trig',start:3,end:4,credits:1,type:'math'}]},{year:11,eligibleCredits:'1.5',courses:[{title:'Code and Create',start:1,end:1,credits:.5,type:'cs'},{title:'AP Calculus AB',start:2,end:4,credits:1.5,type:'apcalc'}]},{year:12,eligibleCredits:'1',courses:[{title:'AP Computer Science A',start:1,end:2,credits:1,type:'cs'}]}],valid:true,validationSummary:'Published prerequisites and established local scheduling rules are satisfied.',validationItems:[],optionalCourses:['AP Statistics - earliest Grade 12','AP Cybersecurity - earliest Grade 12'],reopenUrl:'https://example.org/build-pathway.html?plan=abc123',reopenLabel:'Use the embedded link below to reopen this exact marking-period plan in Build My Plan.'};
+
+test('plan PDF is a two-page PDF with embedded reopen link and report sections',()=>{const bytes=window.CBWestPlanPDF.build(sample),text=Buffer.from(bytes).toString('latin1');assert.ok(bytes.length>3000);assert.equal(text.slice(0,8),'%PDF-1.4');assert.match(text,/\/Count 2/);assert.match(text,/\/Subtype \/Link/);assert.match(text,/https:\/\/example\.org\/build-pathway\.html\?plan=abc123/);assert.match(text,/Four-Year Mathematics Plan/);});
+
+if(require.main===module){fs.mkdirSync(path.join(__dirname,'..','examples'),{recursive:true});fs.writeFileSync(path.join(__dirname,'..','examples','SAMPLE-CB-West-Four-Year-Mathematics-Plan.pdf'),window.CBWestPlanPDF.build(sample));}
