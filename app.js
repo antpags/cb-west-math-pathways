@@ -3,14 +3,14 @@ document.documentElement.classList.add("js");
 const plans = {
   academic8: {
     title: "From Academic Math 8",
-    badge: "Required paired Grade 9 sequence",
+    badge: "Academic or accelerated entry",
     years: [
-      { grade: "Grade 9", course: "Academic Algebra 1A → Academic Algebra 1B", detail: "Required paired sequence: Algebra 1A in Semester 1, followed by Algebra 1B in Semester 2.", option: "Algebra 1B includes the Algebra 1 Keystone Exam." },
-      { grade: "Grade 10", course: "Academic Geometry", detail: "Follows completion of Academic Algebra 1B.", option: "Accelerated Geometry may be considered only when its separate prerequisite is met." },
-      { grade: "Grade 11", course: "Academic Algebra 2", detail: "Follows Academic Geometry with the documented grade or recommendation.", option: "Completes the core Algebra–Geometry–Algebra sequence." },
-      { grade: "Grade 12", course: "Applied Mathematics or Statistics and Data Analysis", detail: "Applied Mathematics follows Academic Algebra 2 or recommendation. Statistics and Data Analysis is an alternative when its Accelerated Algebra 2 prerequisite has been met.", option: "Choose the eligible option that best fits the student’s goals." }
+      { grade: "Grade 9", course: "Academic Algebra 1A", detail: "Standard entry with D- (60%+) in Academic Math 8.", option: "With A- (90%+): Accelerated Algebra 1 may be considered." },
+      { grade: "Grade 10", course: "Academic Algebra 1B", detail: "Continues the two-course Algebra 1 sequence and includes the Algebra 1 Keystone Exam.", option: "Next-level moves depend on grade and recommendation." },
+      { grade: "Grade 11", course: "Academic Geometry", detail: "Requires Academic Algebra 1B with D- (60%+) or teacher recommendation.", option: "With A- plus recommendation: Accelerated Geometry may be considered." },
+      { grade: "Grade 12", course: "Academic Algebra 2", detail: "Requires Academic Geometry with D- (60%+) or teacher recommendation.", option: "Applied Mathematics requires Algebra 2 or teacher recommendation." }
     ],
-    note: "The paired Grade 9 Algebra 1A → Algebra 1B requirement is a local placement assumption for students entering from Academic Math 8 who do not meet the Accelerated Algebra 1 prerequisite."
+    note: "Students entering Accelerated Algebra 1 in grade 9 can typically continue to Accelerated Geometry, Accelerated Algebra 2, and then Algebra 3/Trig or Precalculus/Trig when they meet each prerequisite."
   },
   alg1: {
     title: "From Accelerated Algebra 1",
@@ -232,8 +232,7 @@ document.querySelectorAll(".choice-card").forEach(button => {
 const grid = document.querySelector("#course-grid");
 const count = document.querySelector("#results-count");
 const search = document.querySelector("#course-search");
-let activeFilter = new URLSearchParams(window.location.search).get("filter") || "all";
-if (!["all","core","advanced","data","cs","support"].includes(activeFilter)) activeFilter = "all";
+let activeFilter = "all";
 
 function safe(text) {
   return String(text).replace(/[&<>'"]/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[char]));
@@ -308,17 +307,14 @@ document.querySelectorAll(".filter-button").forEach(button => {
 });
 
 const pathwayMaps = {
-  academic: ["Academic Algebra 1A → Academic Algebra 1B", "Academic Geometry", "Academic Algebra 2", "Applied Mathematics or Statistics and Data Analysis"],
+  academic: ["Academic Algebra 1A", "Academic Algebra 1B", "Academic Geometry", "Academic Algebra 2"],
   accelerated: ["Accelerated Algebra 1", "Accelerated Geometry", "Accelerated Algebra 2", "Precalculus / Trig"],
   ap: ["Honors Algebra 2", "Honors Precalculus / Trig", "AP Calculus AB", "AP Calculus BC"]
 };
 const animatedMap = document.querySelector("#animated-map");
 function renderPathwayMap(key = "academic") {
   if (!animatedMap) return;
-  animatedMap.innerHTML = pathwayMaps[key].map((course, index) => {
-    const note = key === "academic" && index === 0 ? '<small>Required: Semester 1 → Semester 2</small>' : key === "academic" && index === 3 ? '<small>Choose the eligible senior option</small>' : '';
-    return `<div class="map-step" style="--step:${index}"><span>Grade ${index + 9}</span><strong>${safe(course)}</strong>${note}${index < 3 ? '<i aria-hidden="true"></i>' : ''}</div>`;
-  }).join("");
+  animatedMap.innerHTML = pathwayMaps[key].map((course, index) => `<div class="map-step" style="--step:${index}"><span>Grade ${index + 9}</span><strong>${safe(course)}</strong>${index < 3 ? '<i aria-hidden="true"></i>' : ''}</div>`).join("");
 }
 document.querySelectorAll("[data-map]").forEach(button => button.addEventListener("click", () => {
   document.querySelectorAll("[data-map]").forEach(item => item.setAttribute("aria-selected", "false"));
@@ -517,26 +513,4 @@ document.querySelectorAll(".choice-card").forEach(item => {
 });
 renderPlan(initialPlan);
 renderPathwayMap("academic");
-if (activeFilter !== "all") {
-  document.querySelectorAll(".filter-button").forEach(item => {
-    const active = item.dataset.filter === activeFilter;
-    item.classList.toggle("is-active", active);
-    item.setAttribute("aria-pressed", String(active));
-  });
-}
 renderCourses();
-
-// Deep links from the simulator option actions.
-const catalogParams = new URLSearchParams(window.location.search);
-if (search && catalogParams.get('search')) {
-  search.value = catalogParams.get('search');
-  renderCourses();
-}
-if (grid && catalogParams.get('compare')) {
-  const id = catalogParams.get('compare');
-  if (courses.some(course => course.n === id)) {
-    comparedCourses.add(id);
-    renderCourses();
-    updateCompareTray();
-  }
-}

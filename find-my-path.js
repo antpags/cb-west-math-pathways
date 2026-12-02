@@ -47,13 +47,8 @@ function encodeData(data) {
   return btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 function decodeData(value) {
-  if(typeof value!=='string'||!value||value.length>8000||!/^[A-Za-z0-9_-]+$/.test(value)) throw new Error('Invalid shared profile.');
   const padded = value.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((value.length + 3) % 4);
   return JSON.parse(decodeURIComponent(escape(atob(padded))));
-}
-function safeSharedProfile(raw={}){
-  const starts=['2825','2915','2800'],goals=['stem','data','computing','applied'],paces=['steady','accelerated','ap'],allowedInterests=['calculus','statistics','coding','cyber','applications'];
-  return{start:starts.includes(String(raw.start))?String(raw.start):'2825',grade:Math.max(0,Math.min(100,Number(raw.grade)||83)),recommendation:Boolean(raw.recommendation),goal:goals.includes(raw.goal)?raw.goal:'applied',pace:paces.includes(raw.pace)?raw.pace:'steady',interests:Array.isArray(raw.interests)?raw.interests.filter(value=>allowedInterests.includes(value)).slice(0,5):[],extra:Boolean(raw.extra)};
 }
 function showPathToast(message) {
   const toast = document.querySelector('#site-toast');
@@ -111,21 +106,15 @@ function profileFromForm() {
 }
 
 function planItem(id, grade, rec = false, year) {
-  return { instance:`find-${year}-${id}`, id, year, track:1, start:1, grade, rec };
+  return { instance:`find-${year}-${id}`, id, grade, rec };
 }
-function makePlan(entries, profile) {
+function makePlan(entries) {
   const plan = {9:[],10:[],11:[],12:[]};
-  entries.forEach(([year,id,grade=83,rec=false], index) => {
-    const item=planItem(id,grade,Boolean(rec||(index===0&&profile?.recommendation)),year);
-    const c=window.CBWestSimulator?.get(id);
-    const used=plan[year].filter(x=>x.track===1).reduce((n,x)=>n+(window.CBWestSimulator?.get(x.id)?.blocks||2),0);
-    item.start=Math.min(used+1,Math.max(1,5-(c?.blocks||2)));
-    plan[year].push(item);
-  });
+  entries.forEach(([year,id,grade=83,rec=false]) => plan[year].push(planItem(id,grade,rec,year)));
   return plan;
 }
 function planToBuilder(profile, entries) {
-  return { v:3, start:{id:profile.start,grade:profile.grade,rec:profile.recommendation}, view:profile.pace==='steady'?'standard':profile.pace==='accelerated'?'accelerated':'all', plan:makePlan(entries,profile) };
+  return { v:1, start:{id:profile.start,grade:profile.grade,rec:profile.recommendation}, plan:makePlan(entries) };
 }
 function entry(year, id, note) { return {year,id,title:FIND_COURSES[id],note}; }
 
@@ -163,14 +152,12 @@ function recommend(profile) {
 
   if (profile.start === '2825') {
     if (profile.grade < 60) {
+      blocked = true;
       status = 'review';
-      statusLabel = 'Math Transition Committee review required';
-      routeType = 'academic';
-      title = 'Required Grade 9 Algebra 1A → Algebra 1B sequence';
-      entries = [[9,'2540',83],[9,'2640',83],[10,'2645',83],[11,'2141',83],[12,'2541',83]];
-      summary = 'The local placement assumption requires Academic Algebra 1A in Semester 1 followed by Academic Algebra 1B in Semester 2 of Grade 9. Because the entered grade is below D-, Algebra 1A placement still requires Math Transition Committee approval under the district prerequisite.';
-      eligibility = 'Grade 9 sequence is mandatory locally; official Algebra 1A eligibility requires D- in Academic Math 8 or Math Transition Committee approval.';
-      reasons.push('Academic Algebra 1A and Algebra 1B are scheduled sequentially in Grade 9 and may not be bypassed by equivalency or optional courses.');
+      statusLabel = 'Counselor review required';
+      title = 'The supplied documents do not support an automatic next-course recommendation.';
+      summary = 'Academic Algebra 1A requires a D- in Academic Math 8 or Math Transition Committee approval. Because the entered grade is below D-, placement must be resolved through the school process.';
+      eligibility = 'Discuss Math Transition Committee review and the appropriate ninth-grade placement with the current teacher or counselor.';
     } else if (profile.grade >= 90 && profile.recommendation && profile.pace !== 'steady') {
       routeType = 'accelerated';
       title = 'Accelerated Algebra–Geometry pathway';
@@ -182,11 +169,11 @@ function recommend(profile) {
     } else {
       routeType = 'academic';
       title = 'Academic foundation pathway';
-      entries = [[9,'2540',83],[9,'2640',83],[10,'2645',83],[11,'2141',83],[12,'2541',83]];
-      summary = 'The local Grade 9 placement assumption requires Academic Algebra 1A in Semester 1 followed by Academic Algebra 1B in Semester 2, then Academic Geometry and Academic Algebra 2. Grade 12 may use Applied Mathematics or Statistics and Data Analysis when the selected option’s prerequisite is satisfied.';
+      entries = [[9,'2540',83],[10,'2640',83],[11,'2645',83],[12,'2141',83]];
+      summary = 'This route follows the published Academic Algebra 1A → Algebra 1B → Academic Geometry → Academic Algebra 2 sequence.';
       eligibility = 'Academic Algebra 1A: Academic Math 8 with D- (60%+) or Math Transition Committee approval. The entered grade meets the grade threshold.';
       reasons.push('The route begins with the documented Academic Math 8 continuation.');
-      reasons.push('The required paired Grade 9 Algebra 1A → Algebra 1B sequence fills the first year before Geometry and Algebra 2.');
+      reasons.push('The two-course Algebra 1 sequence prioritizes a complete foundation before Geometry and Algebra 2.');
       if (profile.grade >= 90 && !profile.recommendation && profile.pace !== 'steady') alternate = 'Accelerated Algebra 1 becomes a documented option only when teacher recommendation is also present.';
       if (profile.grade >= 90 && profile.recommendation && profile.pace === 'steady') alternate = 'The accelerated entry is documented as available, but the selected pace preference favors the academic route.';
     }
@@ -276,17 +263,6 @@ function recommend(profile) {
   };
 }
 
-function timelineCourseCard(item,rec){
-  const c=window.CBWestSimulator?.get(item.id),end=window.CBWestSimulator?.end(item)||item.start,records=window.CBWestSimulator?.recordsBefore(rec.builderData.plan,rec.builderData.start,item.year,item.start)||[],pre=window.CBWestSimulator?.prereq(item.id,records,item.rec);
-  const category=c?.type==='cs'?'Computer Science':c?.type==='apcalc'?'AP Calculus':c?.type==='apstats'?'AP Statistics':c?.type==='elective'?'Elective':'Mathematics';
-  return `<article class="timeline-course" data-timeline-course="${pathEsc(item.id)}"><div class="timeline-course-top"><span>${pathEsc(category)}</span><span class="timeline-mp">MP${item.start}${end>item.start?`–MP${end}`:''}</span></div><strong>${pathEsc(c?.title||item.id)}</strong><small>${c?.weeks||''} weeks · ${c?.credits||0} credit${c?.credits===1?'':'s'}</small><div class="timeline-prereq ${pre?.ok?'is-met':'needs-review'}"><b>${pre?.ok?'✓ Prerequisite satisfied':'! Review prerequisite'}</b><span>${pathEsc(pre?.why||window.CBWestSimulator?.rules[item.id]?.text||'Confirm placement.')}</span></div></article>`;
-}
-function renderResultTimeline(rec){
-  const host=document.querySelector('#result-plan');if(!host)return;
-  if(!rec.builderData){host.innerHTML='<div class="no-engine-plan"><strong>Placement review comes first.</strong><p>The guided planner will not create a sequence that begins with an unsupported transition.</p></div>';return}
-  const buckets=optionBuckets(rec),unlocked=[...buckets.now,...buckets.later],doubling=buckets.doubling;
-  host.innerHTML=`<div class="path-timeline" role="list" aria-label="Interactive four-year mathematics timeline">${[9,10,11,12].map((year,index)=>{const courses=(rec.builderData.plan[year]||[]).slice().sort((a,b)=>a.start-b.start),yearUnlocked=unlocked.filter(o=>o.year===year).slice(0,4),yearDoubling=doubling.filter(o=>o.year===year).slice(0,4);return `<details class="timeline-year" role="listitem" data-timeline-year="${year}"${index===0?' open':''}><summary><span class="timeline-year-number">${year}</span><span><small>Year ${year-8}</small><strong>Grade ${year}</strong></span><b>${courses.length} course${courses.length===1?'':'s'}</b></summary><div class="timeline-year-body"><div class="timeline-courses">${courses.length?courses.map(item=>timelineCourseCard(item,rec)).join(''):'<p class="timeline-empty">No course placed in this grade.</p>'}</div><div class="timeline-unlocks"><div><span>Unlocked options</span>${yearUnlocked.length?`<ul>${yearUnlocked.map(o=>`<li>${pathEsc(o.course.title)}</li>`).join('')}</ul>`:'<p>Complete the listed course to reveal later options.</p>'}</div><div><span>Sequential double-up opportunities</span>${yearDoubling.length?`<ul>${yearDoubling.map(o=>`<li>${pathEsc(o.course.title)}</li>`).join('')}</ul>`:'<p>No additional same-year fit is currently available.</p>'}</div></div></div></details>`}).join('')}</div>`;
-}
 function renderRecommendation(rec) {
   currentRecommendation = rec;
   resultsSection.hidden = false;
@@ -296,10 +272,10 @@ function renderRecommendation(rec) {
   document.querySelector('#result-title').textContent = rec.title;
   document.querySelector('#result-summary').textContent = rec.summary;
   document.querySelector('#result-route-label').textContent = rec.routeLabel;
-  renderResultTimeline(rec);
+  document.querySelector('#result-plan').innerHTML = rec.planEntries.length ? rec.planEntries.map((item,index) => `<article><span>Grade ${item.year}</span><strong>${pathEsc(item.title)}</strong><small>${pathEsc(item.note)}</small>${index < rec.planEntries.length - 1 ? '<i aria-hidden="true">→</i>' : ''}</article>`).join('') : '<div class="no-engine-plan"><strong>Placement review comes first.</strong><p>The engine will not create a sequence that begins with an unsupported transition.</p></div>';
   document.querySelector('#result-reasons').innerHTML = rec.reasons.length ? rec.reasons.map(reason => `<li>${pathEsc(reason)}</li>`).join('') : '<li>Complete a placement conversation before selecting a route.</li>';
   document.querySelector('#result-eligibility').innerHTML = `<span class="eligibility-icon" data-status="${rec.status}">${rec.blocked ? '!' : '✓'}</span><div><strong>${rec.blocked ? 'Placement must be resolved' : 'Starting transition supported'}</strong><p>${pathEsc(rec.eligibility)}</p></div>`;
-  renderPersonalizedOptions(rec);
+  document.querySelector('#result-electives').innerHTML = rec.electives.length ? rec.electives.map(item => `<article><strong>${pathEsc(item.title)}</strong><span>${pathEsc(item.when)}</span><p>${pathEsc(item.why)}</p></article>`).join('') : '<p class="no-electives">Optional courses will appear after a documented starting route is available.</p>';
   const builderLink = document.querySelector('#open-builder-result');
   if (rec.builderData) {
     builderLink.hidden = false;
@@ -307,26 +283,6 @@ function renderRecommendation(rec) {
   } else builderLink.hidden = true;
   resultsSection.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
 }
-
-const COURSE_LINKS={'2102':'ap-calculus-ab.html','2200':'ap-calculus-bc.html','2601':'ap-statistics.html','2105':'calculus-3.html','2003':'computer-science.html','2004':'computer-science.html','2000':'computer-science.html','2007':'computer-science.html','2005':'computer-science.html','2009':'computer-science.html'};
-function optionBuckets(rec){
-  if(!rec.builderData||!window.CBWestSimulator)return{now:[],later:[],doubling:[]};
-  return window.CBWestSimulator.classifyOptions(rec.builderData.plan,rec.builderData.start,rec.builderData.view||'all');
-}
-function optionCard(option,category){
-  const c=option.course,when=option.year?`Earliest: Grade ${option.year}`:'Prerequisite not yet reached';
-  const fit=category==='doubling'?'Requires a same-year sequential fit':'Fits the recommended sequence';
-  const official=window.CBWestSimulator.rules[c.id]?.text||'No prerequisite is listed.';
-  return `<article class="personal-option recommendation-card" data-option="${c.id}"><div><span>${pathEsc(when)}</span><strong>${pathEsc(c.title)}</strong><small>${c.weeks} weeks · ${fit}</small></div><p>${pathEsc(option.why)}</p><div class="option-actions"><button type="button" data-add-option="${c.id}" data-year="${option.year||''}">Add to Plan</button><a href="courses.html?compare=${c.id}">Compare</a><a href="${COURSE_LINKS[c.id]||`courses.html?search=${encodeURIComponent(c.title)}`}">View Course</a><button type="button" data-why-option="${c.id}" aria-expanded="false" aria-controls="why-${c.id}">Why is this available?</button></div><div class="option-why" id="why-${c.id}" data-why="${c.id}" hidden><strong>Availability reason</strong><p>${pathEsc(option.why)}</p><small>Published prerequisite: ${pathEsc(official)}</small></div></article>`;
-}
-function renderPersonalizedOptions(rec){
-  const eligible=document.querySelector('#result-eligible-courses'),doubling=document.querySelector('#result-doubling-courses'),b=optionBuckets(rec);
-  if(rec.blocked){eligible.innerHTML='<p class="no-electives">Resolve placement before selecting additional courses.</p>';doubling.innerHTML='<p class="no-electives">Doubling options will appear after placement is resolved.</p>';return}
-  const other=[...b.now,...b.later].filter(option=>option.year);
-  eligible.innerHTML=other.length?other.slice(0,7).map(o=>optionCard(o,'eligible')).join(''):'<p class="no-electives">No additional courses are currently eligible within this sequence.</p>';
-  doubling.innerHTML=b.doubling.length?b.doubling.slice(0,7).map(o=>optionCard(o,'doubling')).join(''):'<p class="no-electives">No valid doubling option is available in the current schedule.</p>';
-}
-resultsSection?.addEventListener('click',event=>{const why=event.target.closest('[data-why-option]');if(why){const box=document.querySelector(`[data-why="${why.dataset.whyOption}"]`),open=box.hidden;box.hidden=!open;why.setAttribute('aria-expanded',String(open));return}const add=event.target.closest('[data-add-option]');if(!add||!currentRecommendation?.builderData)return;const c=window.CBWestSimulator.get(add.dataset.addOption),year=Number(add.dataset.year);if(!year){showPathToast('Complete the prerequisite in the plan before adding this course.');return}const fit=window.CBWestSimulator.firstFit(currentRecommendation.builderData.plan,c,year,true);if(!fit){showPathToast('No compatible marking-period space is available in that grade.');return}currentRecommendation.builderData.plan[year].push({instance:`opt-${year}-${c.id}-${Date.now()}`,id:c.id,year,track:fit.track,start:fit.start,grade:83,rec:false});document.querySelector('#open-builder-result').href=`build-pathway.html?plan=${encodeData(currentRecommendation.builderData)}`;renderResultTimeline(currentRecommendation);renderPersonalizedOptions(currentRecommendation);showPathToast(`${c.title} added to the builder plan.`)});
 
 form?.addEventListener('submit', event => {
   event.preventDefault();
@@ -356,19 +312,23 @@ document.querySelector('#restart-path')?.addEventListener('click', () => {
 
 document.querySelector('#share-path-result')?.addEventListener('click', async () => {
   if (!currentRecommendation) return;
-  const url = new URL(location.href);url.search='';url.hash='';url.searchParams.set('profile',encodeData(currentRecommendation.profile));
-  let copied=false;
-  try{if(window.isSecureContext&&navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.toString());copied=true}}catch(error){copied=false}
-  if(!copied){const field=document.createElement('textarea');field.value=url.toString();field.setAttribute('readonly','');field.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.append(field);field.focus();field.select();try{copied=Boolean(document.execCommand?.('copy'))}catch(error){copied=false}field.remove()}
-  if(copied)showPathToast('Shareable recommendation link copied.');
-  else{let dialog=document.querySelector('#share-path-dialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='share-path-dialog';dialog.className='impact-dialog';dialog.innerHTML='<div class="impact-dialog-head"><p class="eyebrow">Share Recommendation</p><h2>Copy this recommendation link</h2></div><label><span class="sr-only">Shareable recommendation link</span><textarea readonly rows="5" style="width:100%"></textarea></label><div class="impact-dialog-actions"><button type="button">Close</button></div>';document.body.append(dialog);dialog.querySelector('button').addEventListener('click',()=>dialog.close())}const field=dialog.querySelector('textarea');field.value=url.toString();dialog.showModal?.();field.focus();field.select();showPathToast('Select and copy the recommendation link.')}
+  const url = new URL(location.href);
+  url.search = '';
+  url.searchParams.set('profile', encodeData(currentRecommendation.profile));
+  const data = {title:`CB West Find My Path — ${currentRecommendation.title}`,text:currentRecommendation.summary,url:url.toString()};
+  try {
+    if (navigator.share) await navigator.share(data);
+    else if (navigator.clipboard) await navigator.clipboard.writeText(data.url);
+    else { const field=document.createElement('textarea');field.value=data.url;document.body.append(field);field.select();document.execCommand('copy');field.remove(); }
+    showPathToast('Shareable recommendation link copied.');
+  } catch (error) { if (error.name !== 'AbortError') showPathToast('Use the address bar to copy this recommendation.'); }
 });
 
 function restoreProfile() {
   const encoded = new URLSearchParams(location.search).get('profile');
   if (!encoded) return;
   try {
-    const profile = safeSharedProfile(decodeData(encoded));
+    const profile = decodeData(encoded);
     const setRadio = (name,value) => { const input=form.querySelector(`input[name="${name}"][value="${value}"]`); if(input) input.checked=true; };
     setRadio('start',profile.start); setRadio('goal',profile.goal); setRadio('pace',profile.pace);
     form.querySelector('[name="grade"]').value = String(profile.grade);
@@ -383,6 +343,3 @@ function restoreProfile() {
 
 showStep(1);
 restoreProfile();
-document.querySelector('#open-builder-result')?.addEventListener('pointerdown',event=>event.currentTarget.classList.add('is-transitioning'));
-document.querySelector('#open-builder-result')?.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')event.currentTarget.classList.add('is-transitioning')});
-window.CBWestFindMyPath={recommend,renderRecommendation,renderResultTimeline,optionBuckets,encodeData,decodeData,safeSharedProfile,makePlan};

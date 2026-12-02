@@ -1,7 +1,7 @@
 {
   "name": "CB West Mathematics Pathways",
   "short_name": "CB West Math",
-  "description": "A course-planning guide to mathematics pathways, courses, and prerequisites at Central Bucks High School West.",
+  "description": "A parent-friendly guide to mathematics pathways, courses, and prerequisites at Central Bucks High School West.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b0b0a",
