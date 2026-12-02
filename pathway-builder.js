@@ -1,185 +1,230 @@
-const BUILDER_COURSES = [
-  {id:'2540',title:'Academic Algebra 1A',grades:[9,10,11,12],credit:'1 credit'},
-  {id:'2915',title:'Accelerated Algebra 1',grades:[9],credit:'1 credit'},
-  {id:'2640',title:'Academic Algebra 1B',grades:[9,10,11,12],credit:'1 credit'},
-  {id:'2645',title:'Academic Geometry',grades:[9,10,11,12],credit:'1 credit'},
-  {id:'2122',title:'Accelerated Geometry',grades:[9,10,11,12],credit:'1 credit'},
-  {id:'2415',title:'Honors Geometry',grades:[9],credit:'1 weighted credit'},
-  {id:'2141',title:'Academic Algebra 2',grades:[9,10,11,12],credit:'1 credit'},
-  {id:'2520',title:'Accelerated Algebra 2',grades:[9,10,11,12],credit:'1 credit'},
-  {id:'2530',title:'Honors Algebra 2',grades:[9,10,11,12],credit:'1 weighted credit'},
-  {id:'2541',title:'Applied Mathematics',grades:[9,10,11,12],credit:'1 credit'},
-  {id:'2221',title:'Algebra 3/Trig',grades:[9,10,11,12],credit:'1 credit'},
-  {id:'2110',title:'Precalculus/Trig',grades:[9,10,11,12],credit:'1 credit'},
-  {id:'2111',title:'Honors Precalculus/Trig',grades:[9,10,11,12],credit:'1 weighted credit'},
-  {id:'2625',title:'Statistics and Data Analysis',grades:[9,10,11,12],credit:'1 credit'},
-  {id:'2101',title:'Calculus 1',grades:[11,12],credit:'1 credit'},
-  {id:'2103',title:'Calculus 2',grades:[11,12],credit:'1 credit'},
-  {id:'2102',title:'AP Calculus AB',grades:[10,11,12],credit:'1.5 weighted credits'},
-  {id:'2200',title:'AP Calculus BC',grades:[11,12],credit:'1.5 weighted credits'},
-  {id:'2105',title:'Calculus III',grades:[12],credit:'1 weighted credit'},
-  {id:'2601',title:'AP Statistics',grades:[9,10,11,12],credit:'1 weighted credit'},
-  {id:'2003',title:'Code and Create',grades:[9,10,11,12],credit:'0.5 math/elective'},
-  {id:'2004',title:'Introduction to Java',grades:[9,10,11,12],credit:'0.5 math/elective'},
-  {id:'2000',title:'Introduction to Python',grades:[9,10,11,12],credit:'0.5 math/elective'},
-  {id:'2007',title:'AP Computer Science Principles',grades:[9,10,11,12],credit:'1 math/elective'},
-  {id:'2005',title:'AP Computer Science A',grades:[10,11,12],credit:'1 math/elective'},
-  {id:'2009',title:'AP Cybersecurity',grades:[10,11,12],credit:'1 math/elective'}
-];
-
-const GRADE_OPTIONS = [
-  [97,'A+'],[93,'A'],[90,'A-'],[87,'B+'],[83,'B'],[80,'B-'],[77,'C+'],[73,'C'],[70,'C-'],[67,'D+'],[63,'D'],[60,'D-']
-];
-
-// These rules encode only the supplied 2027–2028 CB West documents.
-const SEQUENCE_RULES = {
-  '2540': {text:'Academic Math 8 with D- (60%+) or Math Transition Committee approval.', any:[{id:'2825',min:60}]},
-  '2915': {text:'Academic Math 8 with A- (90%+) and teacher recommendation.', any:[{id:'2825',min:90,rec:true}]},
-  '2640': {text:'Academic Algebra 1A with D- (60%+) or Math Transition Committee approval.', any:[{id:'2540',min:60}]},
-  '2645': {text:'Academic Algebra 1B with D- (60%+) or teacher recommendation.', any:[{id:'2640',min:60}], recommendationAlt:true},
-  '2122': {text:'Accelerated Algebra 1 with C- (70%+); or Academic Algebra 1B with A- (90%+) and teacher recommendation.', any:[{id:'2915',min:70},{id:'2640',min:90,rec:true}]},
-  '2415': {text:'Accelerated Algebra 1 with A- (90%+) or teacher recommendation.', any:[{id:'2915',min:90}], recommendationAlt:true},
-  '2141': {text:'Academic Geometry with D- (60%+) or teacher recommendation.', any:[{id:'2645',min:60}], recommendationAlt:true},
-  '2520': {text:'Accelerated Geometry with C- (70%+) or teacher recommendation; a move from Academic Algebra 2 requires A- and teacher recommendation.', any:[{id:'2122',min:70},{id:'2141',min:90,rec:true}], recommendationAltFor:['2122']},
-  '2530': {text:'Advanced Geometry with B-; Honors Geometry with B-; or Accelerated Geometry with A- and teacher recommendation.', any:[{id:'2800',min:80},{id:'2415',min:80},{id:'2122',min:90,rec:true}], recommendationAltFor:['2800','2415']},
-  '2541': {text:'Academic Algebra 2 or teacher recommendation.', any:[{id:'2141',min:0}], recommendationAlt:true},
-  '2221': {text:'Accelerated Algebra 2 with C- (70%+) or teacher recommendation.', any:[{id:'2520',min:70}], recommendationAlt:true},
-  '2110': {text:'Algebra 3/Trig with B-; Accelerated Algebra 2 with B-; or Honors Algebra 2 with C- — with teacher recommendation as listed.', any:[{id:'2221',min:80},{id:'2520',min:80},{id:'2530',min:70}], recommendationAlt:true},
-  '2111': {text:'Honors Algebra 2 with B- or teacher recommendation; or Accelerated Algebra 2 with A- and teacher recommendation.', any:[{id:'2530',min:80},{id:'2520',min:90,rec:true}], recommendationAltFor:['2530']},
-  '2625': {text:'Accelerated Algebra 2 with C- (70%+).', any:[{id:'2520',min:70}]},
-  '2101': {text:'Honors Precalculus/Trig with C- (70%+) or Precalculus/Trig with B- (80%+).', any:[{id:'2111',min:70},{id:'2110',min:80}]},
-  '2103': {text:'Calculus 1 with C- (70%+) or teacher recommendation.', any:[{id:'2101',min:70}], recommendationAlt:true},
-  '2102': {text:'Honors Precalculus/Trig with B (83%+); or Precalculus/Trig with A- (90%+) and teacher recommendation.', any:[{id:'2111',min:83},{id:'2110',min:90,rec:true}]},
-  '2200': {text:'AP Calculus AB with B (83%+) or teacher recommendation.', any:[{id:'2102',min:83}], recommendationAlt:true},
-  '2105': {text:'AP Calculus BC with B- (80%+) or teacher recommendation.', any:[{id:'2200',min:80}], recommendationAlt:true},
-  '2601': {text:'Precalculus/Trig with B (83%+) or teacher recommendation; or Honors Precalculus/Trig with B- (80%+) or teacher recommendation.', any:[{id:'2110',min:83},{id:'2111',min:80}], recommendationAlt:true},
-  '2003': {text:'No prerequisite.', open:true},
-  '2004': {text:'Completion of Academic Algebra 1B or Accelerated Algebra 1.', any:[{id:'2640',min:0},{id:'2915',min:0}]},
-  '2000': {text:'Completion of Academic Algebra 1B or Accelerated Algebra 1.', any:[{id:'2640',min:0},{id:'2915',min:0}]},
-  '2007': {text:'Accelerated Algebra 2 with B- (80%+) or teacher recommendation. The prerequisite guide also lists Honors Algebra 2.', any:[{id:'2520',min:80},{id:'2530',min:80}], recommendationAlt:true},
-  '2009': {text:'Advanced Geometry with C- (70%+); or Accelerated Geometry with B- (80%+) or teacher recommendation.', any:[{id:'2800',min:70},{id:'2122',min:80}], recommendationAltFor:['2122']},
-  '2005': {text:'Introduction to Java with A- (90%+); or AP Computer Science Principles with B (83%+) and Precalculus/Trig with B- (80%+); or teacher recommendation.', groups:[[{id:'2004',min:90}],[{id:'2007',min:83},{id:'2110',min:80}]], recommendationAlt:true}
-};
-
-const START_TITLES = {'2825':'Academic Math 8','2915':'Accelerated Algebra 1','2800':'Advanced Geometry'};
-const state = { plan:{9:[],10:[],11:[],12:[]}, dragged:null };
-const pool = document.querySelector('#builder-course-pool');
-const board = document.querySelector('#year-board');
-const results = document.querySelector('#sequence-results');
-const builderSearch = document.querySelector('#builder-search');
-const startCourse = document.querySelector('#builder-start-course');
-const startGrade = document.querySelector('#builder-start-grade');
-const startRec = document.querySelector('#builder-start-rec');
-
-function esc(value) { return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
-function uid() { return `p${Date.now().toString(36)}${Math.random().toString(36).slice(2,7)}`; }
-function course(id) { return BUILDER_COURSES.find(item => item.id === id); }
-function gradeOptions(selected=83) { return GRADE_OPTIONS.map(([value,label]) => `<option value="${value}"${value===Number(selected)?' selected':''}>${label} (${value}%+)</option>`).join(''); }
-
-function renderStartGrades() { startGrade.innerHTML = gradeOptions(startGrade.value || 90); }
-function renderPool() {
-  if (!pool) return;
-  pool.innerHTML = BUILDER_COURSES.map(item => `<article class="pool-course" draggable="true" data-pool-id="${item.id}"><div><strong>${esc(item.title)}</strong><small>#${item.id} · ${esc(item.credit)}</small></div><div class="pool-add"><select aria-label="Grade year for ${esc(item.title)}">${item.grades.map(year=>`<option value="${year}">Grade ${year}</option>`).join('')}</select><button type="button" data-add-course="${item.id}">Add</button></div></article>`).join('');
+const SIM=window.CBWestSimulator,YEARS=[9,10,11,12],GRADES=[[97,'A+'],[93,'A'],[90,'A-'],[87,'B+'],[83,'B'],[80,'B-'],[77,'C+'],[73,'C'],[70,'C-'],[67,'D+'],[63,'D'],[60,'D-']];
+const state={plan:{9:[],10:[],11:[],12:[]},view:'standard',dragged:null,openEditor:null,eligibleSnapshot:new Set(),libraryInitialized:false,pendingChange:null};
+const pool=document.querySelector('#builder-course-pool'),board=document.querySelector('#block-board'),results=document.querySelector('#sequence-results'),startCourse=document.querySelector('#builder-start-course'),startGrade=document.querySelector('#builder-start-grade'),startRec=document.querySelector('#builder-start-rec');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>`b${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`,opts=(v=83)=>GRADES.map(([n,l])=>`<option value="${n}"${n===+v?' selected':''}>${l} (${n}%+)</option>`).join(''),start=()=>({id:startCourse.value,grade:+startGrade.value,rec:startRec.checked});
+function note(t){const x=document.querySelector('#site-toast');x.textContent=t;x.classList.add('is-visible');clearTimeout(note.t);note.t=setTimeout(()=>x.classList.remove('is-visible'),2400);if(/cannot|violates|occupied|required|must|no valid|earlier|missing/i.test(t)){board?.classList.remove('invalid-return');void board?.offsetWidth;board?.classList.add('invalid-return');setTimeout(()=>board?.classList.remove('invalid-return'),220)}}
+function libraryOptionCard(option,group,newly=false,disabled=false){
+  const c=option.course,year=option.year||c.grades[0],why=option.why||SIM.rules[c.id]?.text||'Complete the published prerequisite first.';
+  const years=c.grades.filter(y=>!option.year||y>=option.year);
+  return `<article class="pool-course simulator-pool-course${newly?' is-newly-eligible':''}${disabled?' is-not-eligible':''}" ${disabled?'':`draggable="true"`} data-pool-id="${c.id}"><div class="pool-course-copy"><span>${esc(group)}</span><strong>${esc(c.title)}</strong><small>#${c.id} · ${c.weeks} weeks · ${esc(c.credit)}</small><button type="button" class="library-why" data-library-why="${c.id}" aria-expanded="false" aria-controls="library-why-${c.id}">Why is this available?</button><div class="library-why-panel" id="library-why-${c.id}" hidden>${esc(why)}</div></div><div class="pool-add">${disabled?'<span class="eligibility-lock">Not Yet Eligible</span>':`<select aria-label="Grade for ${esc(c.title)}">${years.map(y=>`<option value="${y}"${y===year?' selected':''}>Grade ${y}</option>`).join('')}</select><button type="button" data-add="${c.id}">Add</button>`}</div></article>`;
 }
-function countCourses() { return Object.values(state.plan).reduce((sum,list)=>sum+list.length,0); }
-function renderPlan() {
-  document.querySelector('#builder-plan-count').textContent = `${countCourses()} course${countCourses()===1?'':'s'} placed`;
-  [9,10,11,12].forEach(year => {
-    const zone=document.querySelector(`.year-dropzone[data-year="${year}"]`);
-    zone.innerHTML=state.plan[year].map((item,index)=>{
-      const meta=course(item.id);
-      return `<article class="plan-course" draggable="true" data-instance="${item.instance}" role="listitem"><div class="plan-course-head"><strong>${esc(meta.title)}</strong><span>#${meta.id}</span></div><div class="plan-course-controls"><label>Grade<select data-grade-for="${item.instance}">${gradeOptions(item.grade)}</select></label><label class="builder-check"><input type="checkbox" data-rec-for="${item.instance}"${item.rec?' checked':''}><span>Recommendation for this placement</span></label><div class="plan-course-actions"><button type="button" data-move-up="${item.instance}" aria-label="Move ${esc(meta.title)} earlier">↑</button><button type="button" data-move-down="${item.instance}" aria-label="Move ${esc(meta.title)} later">↓</button><button type="button" data-move-left="${item.instance}" aria-label="Move ${esc(meta.title)} to previous grade">←</button><button type="button" data-move-right="${item.instance}" aria-label="Move ${esc(meta.title)} to next grade">→</button><button class="remove-course" type="button" data-remove="${item.instance}">Remove</button></div></div><span class="transition-status" data-status-for="${item.instance}"></span></article>`;
-    }).join('') || '<p class="drop-hint">Drop courses here</p>';
-  });
+function renderPool(){
+  const q=(document.querySelector('#builder-search')?.value||'').trim().toLowerCase(),b=SIM.classifyOptions(state.plan,start(),state.view),eligible=[...b.now,...b.later].filter(o=>o.year);
+  eligible.sort((a,b)=>(a.year-b.year)||((SIM.MATH_LEVEL[a.course.id]||99)-(SIM.MATH_LEVEL[b.course.id]||99))||(a.course.type==='cs'?1:-1));
+  const recommendedSource=state.view==='accelerated'?[...b.doubling,...eligible]:eligible,recommended=[];
+  for(const option of recommendedSource)if(!recommended.some(x=>x.course.id===option.course.id)&&recommended.length<3)recommended.push(option);
+  const recommendedIds=new Set(recommended.map(o=>o.course.id)),rest=eligible.filter(o=>!recommendedIds.has(o.course.id)),doubling=b.doubling.filter(o=>!recommendedIds.has(o.course.id));
+  const current=new Set([...eligible,...b.doubling].map(o=>o.course.id)),isNew=id=>state.libraryInitialized&&!state.eligibleSnapshot.has(id)&&current.has(id),match=o=>!q||`${o.course.title} ${o.course.id}`.toLowerCase().includes(q);
+  const groups=[['Recommended Next',recommended.filter(match),false],['Eligible',rest.filter(match),false],['Eligible Through Doubling',doubling.filter(match),false]];
+  let html=groups.map(([label,items,disabled])=>`<section class="library-group"><h4>${label}<span>${items.length}</span></h4>${items.length?items.map(o=>libraryOptionCard(o,label,isNew(o.course.id),disabled)).join(''):'<p class="library-empty">No courses in this category.</p>'}</section>`).join('');
+  const notYet=(b.notYet||[]).filter(match);
+  html+=`<details class="library-group library-not-yet"><summary>Not Yet Eligible <span>${notYet.length}</span></summary>${notYet.length?notYet.map(o=>libraryOptionCard(o,'Not Yet Eligible',false,true)).join(''):'<p class="library-empty">No additional courses are waiting on prerequisites.</p>'}</details>`;
+  pool.innerHTML=html;state.eligibleSnapshot=current;state.libraryInitialized=true;
 }
-function addCourse(id,year) {
-  const meta=course(id); year=Number(year);
-  if (!meta || !meta.grades.includes(year)) { notify(`${meta?.title || 'This course'} is not listed for grade ${year}.`); return; }
-  state.plan[year].push({instance:uid(),id,grade:83,rec:false}); renderPlan();
+const courseCredits=i=>SIM.get(i.id)?.credits||0;
+const fmtCredit=n=>Number.isInteger(Number(n))?String(Number(n)):String(Number(n).toFixed(1)).replace(/^0/,'');
+function creditAllocation(){
+  let remainingCs=1;const byGrade={};
+  for(const y of YEARS){let math=0,cs=0,total=0;for(const item of state.plan[y]||[]){const c=SIM.get(item.id);if(!c)continue;total+=c.credits;if(c.type==='cs')cs+=c.credits;else if(c.mathEligible)math+=c.credits}const appliedCs=Math.min(remainingCs,cs);remainingCs-=appliedCs;byGrade[y]={math,cs,total,appliedCs,eligible:math+appliedCs};}
+  return{byGrade,...SIM.creditSummary(state.plan)};
 }
-function findInstance(instance) {
-  for (const year of [9,10,11,12]) { const index=state.plan[year].findIndex(item=>item.instance===instance); if(index>=0) return {year,index,item:state.plan[year][index]}; }
+const gradeMathCredits=y=>creditAllocation().byGrade[y].eligible;
+const totalMathCredits=()=>creditAllocation().mathGraduationCredits;
+function card(i){const c=SIM.get(i.id),last=SIM.end(i),open=state.openEditor===i.instance;return `<article class="lane-course duration-${c.weeks}${open?' has-open-editor':''}" draggable="true" data-instance="${i.instance}" style="--start:${i.start};--span:${c.blocks}"><div class="lane-course-main"><span>${c.weeks} weeks · MP${i.start}${last>i.start?`–${last}`:''}</span><strong>${esc(c.title)}</strong><small class="lane-status" data-status="${i.instance}"></small></div><button class="lane-edit-button" type="button" data-edit="${i.instance}" aria-expanded="${open}" aria-controls="editor-${i.instance}">${open?'Close':'Edit'}</button></article>`}
+function editorPanel(i){const c=SIM.get(i.id);return `<section class="schedule-editor-row" id="editor-${i.instance}" data-editor-for="${i.instance}" aria-label="Edit ${esc(c.title)}"><div class="schedule-editor-head"><div><span>Edit course</span><strong>${esc(c.title)}</strong><small>${c.weeks} weeks · MP${i.start}${SIM.end(i)>i.start?`–${SIM.end(i)}`:''}</small></div><button type="button" data-close-editor="${i.instance}" aria-label="Close editor for ${esc(c.title)}">Close ×</button></div><div class="schedule-editor-controls"><label><span>Expected Grade</span><select data-grade="${i.instance}">${opts(i.grade)}</select></label><label class="schedule-editor-rec"><input type="checkbox" data-rec="${i.instance}"${i.rec?' checked':''}><span>Teacher recommendation documented</span></label><div class="schedule-editor-actions"><button type="button" data-earlier="${i.instance}">← Move earlier</button><button type="button" data-later="${i.instance}">Move later →</button><button type="button" data-remove="${i.instance}">Remove course</button></div></div></section>`}
+function renderBoard(){board.innerHTML=YEARS.map(y=>{const openItem=(state.plan[y]||[]).find(i=>i.instance===state.openEditor);return `<section class="schedule-year single-lane${openItem?' has-editor-open':''}"><header><div><span>Year ${y-8}</span><h3>Grade ${y}</h3></div><small>${fmtCredit(gradeMathCredits(y))} Math Credit${gradeMathCredits(y)===1?'':'s'} Scheduled</small></header><div class="semester-bands"><span>Semester 1</span><span>Semester 2</span></div><div class="mp-head"><span>MP1</span><span>MP2</span><span>MP3</span><span>MP4</span></div><div class="track-grid single-track">${[1,2,3,4].map(mp=>`<div class="mp-cell" data-year="${y}" data-start="${mp}" aria-label="Grade ${y} marking period ${mp}"></div>`).join('')}${(state.plan[y]||[]).map(card).join('')}</div>${openItem?editorPanel(openItem):''}</section>`}).join('');document.querySelector('#builder-plan-count').textContent=`${fmtCredit(totalMathCredits())} of 4 Minimum Math Credits Scheduled · ${Object.values(state.plan).flat().length} Course${Object.values(state.plan).flat().length===1?'':'s'}`;renderCapacity();renderMp1Opportunities()}
+function renderCapacity(){
+  const credits=creditAllocation(),total=credits.mathGraduationCredits,pct=Math.min(100,total/4*100),remaining=Math.max(0,4-total),satisfied=total>=4;
+  document.querySelector('#builder-plan-count').textContent=satisfied?`${fmtCredit(total)} Math-Graduation Credits Planned · 4.0-Credit Minimum Satisfied`:`${fmtCredit(total)} of 4.0 Math-Graduation Credits Planned · ${fmtCredit(remaining)} Remaining`;
+  document.querySelector('#capacity-summary').innerHTML=`<article class="overall-credit-progress"><div><span>Graduation Progress</span><strong>${satisfied?'4.0-Credit Minimum Satisfied':`${fmtCredit(total)} of 4.0 Math-Graduation Credits Planned`}</strong></div><div class="credit-progress-track" role="progressbar" aria-label="Mathematics graduation credit progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${Math.min(4,total)}" aria-valuetext="${satisfied?`Minimum satisfied; ${fmtCredit(total)} eligible credits planned`:`${fmtCredit(total)} of 4.0 eligible credits planned; ${fmtCredit(remaining)} remaining`}"><i style="width:${pct}%"></i></div><small>${satisfied?`${fmtCredit(total)} Eligible Credits Planned in Total`:`${fmtCredit(remaining)} Eligible Credit${remaining===1?'':'s'} Remaining`} · Computer Science contribution capped at 1.0</small></article>${YEARS.map(y=>{const c=credits.byGrade[y];return `<article class="grade-credit-summary"><strong>Grade ${y}</strong><span>${fmtCredit(c.eligible)} Math-Eligible · ${fmtCredit(c.total)} Total Planned</span></article>`}).join('')}<article class="credit-policy-note"><strong>Credit policy</strong><span>${fmtCredit(credits.mathCourseCredits)} mathematics course credits + ${fmtCredit(credits.appliedCsCredits)} of ${fmtCredit(credits.csCredits)} Computer Science credits applied. SAT/ACT Math Prep is elective credit only.</span></article>`;
 }
-function moveInstance(instance,targetYear,targetIndex=null) {
-  const found=findInstance(instance); if(!found) return;
-  const meta=course(found.item.id); targetYear=Number(targetYear);
-  if(!meta.grades.includes(targetYear)){notify(`${meta.title} is not offered for grade ${targetYear}.`);return;}
-  state.plan[found.year].splice(found.index,1);
-  const list=state.plan[targetYear]; list.splice(targetIndex==null?list.length:Math.max(0,targetIndex),0,found.item); renderPlan();
+function renderMp1Opportunities(){
+  const host=document.querySelector('#mp1-opportunities');if(!host)return;
+  const cards=[];
+  for(const year of YEARS){const calc=(state.plan[year]||[]).find(i=>SIM.get(i.id)?.type==='apcalc'&&i.start===2);if(!calc)continue;const mp1={id:'2003',instance:'probe',year,start:1};if(SIM.conflicts(state.plan,mp1).length)continue;const records=SIM.recordsBefore(state.plan,start(),year,1),eligible=SIM.courses.filter(c=>c.type==='cs'&&c.weeks===9&&!state.plan[year].some(i=>i.id===c.id)).filter(c=>SIM.prereq(c.id,records,false).ok);if(!eligible.length)continue;cards.push(`<article><div><span>Grade ${year} · MP1 Opportunity</span><strong>Computer Science Before ${esc(SIM.get(calc.id).title)}</strong><p>MP1 is open. A 9-week Computer Science course can run before ${esc(SIM.get(calc.id).title)} occupies MP2–MP4.</p></div><div class="mp1-option-actions">${eligible.map(c=>`<button type="button" data-opportunity-add="${c.id}" data-year="${year}">${esc(c.title)}</button>`).join('')}<a href="computer-science.html">View Computer Science Courses</a></div></article>`)}
+  host.innerHTML=cards.length?`<div class="mp1-opportunity-head"><span>Scheduling Opportunity</span><strong>Use an Open MP1 Before AP Calculus</strong></div>${cards.join('')}`:'';host.hidden=!cards.length;
 }
-function notify(text) {
-  const toast=document.querySelector('#site-toast'); if(!toast)return; toast.textContent=text;toast.classList.add('is-visible');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('is-visible'),2800);
+function eligibleIds(plan=state.plan){const b=SIM.classifyOptions(plan,start(),state.view==='standard'?'all':state.view);return new Set([...b.now,...b.later,...b.doubling].filter(o=>o.year).map(o=>o.course.id))}
+function requestedPlacement(year,startMp=null){
+  const targetYear=Number(year),targetStart=startMp===null||startMp===undefined?null:Number(startMp);
+  return {year:targetYear,start:Number.isInteger(targetStart)&&targetStart>=1&&targetStart<=4?targetStart:null};
 }
-
-function priorRecords(untilYear,untilIndex) {
-  const records=[{id:startCourse.value,grade:Number(startGrade.value),rec:startRec.checked,title:START_TITLES[startCourse.value],year:8}];
-  for(const year of [9,10,11,12]){
-    if(year>untilYear)break;
-    state.plan[year].forEach((item,index)=>{if(year<untilYear||index<untilIndex)records.push({...item,title:course(item.id).title,year});});
+function previewImpact(id,year,startMp=null){
+  const requested=requestedPlacement(year,startMp),c=SIM.get(id),fit=requested.start!==null?{start:requested.start}:SIM.firstFit(state.plan,c,requested.year);if(!c||!fit)return null;
+  const before=eligibleIds(),clone=JSON.parse(JSON.stringify(state.plan)),item={instance:'preview',id,year:requested.year,start:fit.start,grade:83,rec:false};clone[requested.year].push(item);
+  const after=eligibleIds(clone),unlocked=[...after].filter(x=>!before.has(x)).map(x=>SIM.get(x)?.title).filter(Boolean);
+  return {course:c,year:requested.year,start:fit.start,end:SIM.end(item),unlocked};
+}
+function requestAdd(id,year,startMp=null){
+  const requested=requestedPlacement(year,startMp),impact=previewImpact(id,requested.year,requested.start);if(!impact)return add(id,requested.year,requested.start);
+  const dialog=document.querySelector('#impact-dialog'),message=document.querySelector('#impact-message');if(!dialog||!dialog.showModal)return add(id,requested.year,requested.start);
+  const unlock=impact.unlocked.length?`<p><strong>May unlock later:</strong> ${impact.unlocked.map(esc).join(', ')}.</p>`:'<p>This change does not immediately unlock another course, but it changes available schedule capacity.</p>';
+  message.innerHTML=`<p><strong>${esc(impact.course.title)}</strong> will be placed in Grade ${impact.year}, MP${impact.start}${impact.end>impact.start?`–MP${impact.end}`:''}.</p>${unlock}<p>Confirm the change after reviewing its timing and prerequisite impact.</p>`;
+  state.pendingChange={id,year:requested.year,startMp:requested.start};dialog.showModal();document.querySelector('#impact-confirm')?.focus();
+}
+function instructionalGuidance(result){
+  const course=result.item?SIM.get(result.item.id):null,name=course?.title||(result.pairing?`Grade ${result.year} pairing`:'Plan requirement'),issues=result.issues||[];
+  return issues.map(issue=>{
+    if(/27 weeks and must occupy MP2–MP4/.test(issue))return `${name}: AP Calculus AB and BC must run from MP2 through MP4. Move the course to begin in MP2 and leave MP1 open or use MP1 for an eligible 9-week Computer Science course.`;
+    if(/18 weeks and must occupy Semester 1/.test(issue))return `${name}: an 18-week course must occupy MP1–MP2 or MP3–MP4. Move it to the start of Semester 1 or Semester 2.`;
+    if(/Single-lane collision with/.test(issue))return `${name}: the selected marking periods overlap another course. Move one course to an open semester or a different grade.`;
+    if(/earlier than the completed starting course/.test(issue))return `${name}: this course is below the student's completed sequence level. Remove it and select a course at or above the current level.`;
+    if(/^Required:/.test(issue)){
+      const requirement=issue.replace(/^Required:\s*/,'');
+      if(course?.id==='2110'&&/Algebra 3\/Trig/.test(requirement))return `${name}: the prerequisite is not yet complete. Complete Algebra 3/Trig with at least a B- before scheduling Precalculus when using that route; the documented Accelerated or Honors Algebra 2 routes may also qualify.`;
+      return `${name}: prerequisite not met. Complete ${requirement.replace(/\.$/,'')} before this course, or document a listed teacher-recommendation route where applicable.`;
+    }
+    if(/must occupy Semester 1/.test(issue)||/must follow Algebra 1A/.test(issue))return `${name}: ${issue} Schedule Academic Algebra 1A in MP1–MP2 and Academic Algebra 1B in MP3–MP4.`;
+    if(/may pair only/.test(issue))return `${name}: ${issue} Remove the standard mathematics pairing; only AP Statistics or Computer Science may accompany AP Calculus when timing fits.`;
+    if(/not listed for grade/.test(issue))return `${name}: ${issue} Move the course to a listed grade level.`;
+    return `${name}: ${issue} Adjust the course order, timing, or prerequisite before verifying again.`;
+  }).join(' ')
+}
+function add(id,year,startMp=null){const c=SIM.get(id),requested=requestedPlacement(year,startMp);year=requested.year;startMp=requested.start;if(SIM.isBackwardCourse(id,start(),state.plan)){note(`${c?.title||'This course'} is earlier than the completed starting course and cannot be added.`);return false}if(!c?.grades.includes(year)){note('Course is not listed for that grade.');return false}const mandatory=SIM.academicGrade9PairStatus(state.plan,start());if(mandatory.required&&!mandatory.ok){if(!mandatory.a&&id==='2540'){year=9;startMp=1}else if(mandatory.a&&!mandatory.b&&id==='2640'){year=9;startMp=3}else{note(!mandatory.a?'Academic Algebra 1A must be placed in Grade 9 Semester 1 before other courses.':'Academic Algebra 1B must follow in Grade 9 Semester 2 before other courses are added.');return false}}const f=startMp!==null?{start:startMp}:SIM.firstFit(state.plan,c,year);if(!f||!SIM.allowedStarts(c).includes(f.start)){note(c.weeks===18?'18-week courses must begin in MP1 or MP3.':c.type==='apcalc'?'AP Calculus must begin in MP2.':'No valid space is available.');return false}const item={instance:uid(),id,year,start:f.start,grade:83,rec:Object.values(state.plan).flat().length===0&&Boolean(start().rec)};if(SIM.conflicts(state.plan,item).length){note('That marking-period space is occupied.');return false}state.plan[year].push(item);persist();renderBoard();renderPool();return true}
+function find(x){for(const y of YEARS){const index=state.plan[y].findIndex(i=>i.instance===x);if(index>=0)return{year:y,index,item:state.plan[y][index]}}}
+function move(x,y,s){const f=find(x),c=SIM.get(f.item.id);if(SIM.requiresAcademicGrade9Pair(start())&&((f.item.id==='2540'&&(+y!==9||+s!==1))||(f.item.id==='2640'&&(+y!==9||+s!==3)))){note('The required Grade 9 Algebra 1A → Algebra 1B sequence cannot be moved out of Semester 1 then Semester 2.');return}const n={...f.item,year:+y,start:+s};if(!c.grades.includes(+y)||!SIM.allowedStarts(c).includes(+s)||SIM.conflicts(state.plan,n,x).length){note('That move violates duration, semester, or collision rules.');return}state.plan[f.year].splice(f.index,1);state.plan[y].push(n);persist();renderBoard();renderPool()}
+function resolveDropCell(event){
+  const target=event.target instanceof Element?event.target:null;
+  const direct=target?.closest('.mp-cell');
+  if(direct&&board.contains(direct))return direct;
+  const point=document.elementFromPoint?.(Number(event.clientX)||0,Number(event.clientY)||0);
+  const pointCell=point?.closest?.('.mp-cell');
+  if(pointCell&&board.contains(pointCell))return pointCell;
+  const grid=point?.closest?.('.track-grid')||target?.closest?.('.track-grid');
+  if(!grid||!board.contains(grid))return null;
+  const rect=grid.getBoundingClientRect();
+  if(!rect.width||event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)return null;
+  const mp=Math.min(4,Math.max(1,Math.floor((event.clientX-rect.left)/(rect.width/4))+1));
+  return grid.querySelector(`.mp-cell[data-start="${mp}"]`);
+}
+function markDropCell(event){document.querySelectorAll('.mp-cell.is-over').forEach(x=>x.classList.remove('is-over'));const cell=resolveDropCell(event);cell?.classList.add('is-over');return cell}
+function verify(){const v=SIM.validate(state.plan,start());document.querySelectorAll('.lane-course').forEach(x=>x.classList.remove('is-valid','is-invalid'));for(const r of v.filter(x=>x.item)){const c=document.querySelector(`[data-instance="${r.item.instance}"]`);c?.classList.add(r.ok?'is-valid':'is-invalid');const status=c?.querySelector('[data-status]');if(status){const earlier=(state.plan[r.year]||[]).some(o=>o.instance!==r.item.instance&&SIM.end(o)<r.item.start);status.textContent=r.ok?(earlier?'Valid sequential placement':'Valid prerequisite and timing'):instructionalGuidance(r)}}const bad=v.filter(x=>!x.ok);results.innerHTML=`<div class="validation-summary"><span>${bad.length?'!':'✓'}</span><div><h3>${bad.length?`${bad.length} plan issue${bad.length===1?'':'s'} need attention.`:'Prerequisites and scheduling are valid.'}</h3><p>${bad.length?'Use the course-specific guidance below to correct the plan.':'The plan satisfies published prerequisites and the stated local scheduling assumptions.'}</p></div></div><ul class="validation-list">${v.map(r=>`<li class="${r.ok?'valid':'invalid'}"><strong>${r.item?SIM.get(r.item.id).title:r.pairing?`Grade ${r.year} Pairing`:`Grade ${r.year} Requirement`}</strong><br>${esc(r.ok?'Valid placement.':instructionalGuidance(r))}</li>`).join('')}</ul>`;return v}
+const STORAGE_KEY='cbwest-math-pathway-plan-v4';
+const SHARE_VERSION=4;
+const MAX_SHARE_CHARS=12000;
+function serialize(){return{v:3,start:start(),view:state.view,plan:state.plan}}
+function compactPlan(){
+  const profile=start();
+  const mode=state.view==='accelerated'?'a':state.view==='all'?'x':'s';
+  const p={};
+  for(const year of YEARS)p[year]=(state.plan[year]||[]).map(item=>[String(item.id),Number(item.start),Number(item.grade)||83,item.rec?1:0]);
+  return{v:SHARE_VERSION,s:[String(profile.id),Number(profile.grade)||90,profile.rec?1:0],m:mode,p};
+}
+function bytesToBase64Url(bytes){
+  let binary='';
+  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function base64UrlToBytes(value){
+  if(typeof value!=='string'||!value||value.length>MAX_SHARE_CHARS||!/^[A-Za-z0-9_-]+$/.test(value))throw new Error('Invalid share data.');
+  const padded=value.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((value.length+3)%4);
+  const binary=atob(padded);
+  return Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+}
+function encode(data=compactPlan()){return bytesToBase64Url(new TextEncoder().encode(JSON.stringify(data)))}
+function decode(value){
+  const bytes=base64UrlToBytes(value);
+  try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))}
+  catch(error){
+    // Compatibility with v3 links produced by earlier releases.
+    const binary=String.fromCharCode(...bytes);
+    return JSON.parse(decodeURIComponent(Array.from(binary,ch=>`%${ch.charCodeAt(0).toString(16).padStart(2,'0')}`).join('')));
   }
-  return records;
 }
-function matchCondition(condition,records,targetRec) {
-  const found=[...records].reverse().find(item=>item.id===condition.id);
-  if(!found)return false;
-  return found.grade>=condition.min && (!condition.rec||targetRec);
-}
-function validateItem(item,year,index) {
-  const meta=course(item.id); const rule=SEQUENCE_RULES[item.id]; const records=priorRecords(year,index);
-  if(!meta.grades.includes(year))return {valid:false,message:`${meta.title} is listed for grades ${meta.grades.join(', ')}, not grade ${year}.`};
-  if(!rule)return {valid:false,message:`No documented prerequisite rule is available for ${meta.title}. Confirm with a counselor.`};
-  if(rule.open)return {valid:true,message:`${meta.title}: no prerequisite is listed.`};
-  if(rule.recommendationAlt&&item.rec)return {valid:true,message:`${meta.title}: teacher recommendation satisfies the documented alternate route.`};
-  if(rule.groups){
-    if(rule.groups.some(group=>group.every(condition=>matchCondition(condition,records,item.rec))))return {valid:true,message:`${meta.title}: documented prerequisite satisfied.`};
+function expandPlan(data){
+  if(!data||typeof data!=='object')throw new Error('Plan data is missing.');
+  if(Number(data.v)===SHARE_VERSION){
+    const mode=data.m==='a'?'accelerated':data.m==='x'?'all':'standard';
+    const s=Array.isArray(data.s)?data.s:[];
+    const plan={9:[],10:[],11:[],12:[]};
+    for(const year of YEARS){
+      const rows=Array.isArray(data.p?.[year])?data.p[year].slice(0,32):[];
+      plan[year]=rows.map(row=>({id:String(row?.[0]||''),start:Number(row?.[1]),grade:Number(row?.[2])||83,rec:Boolean(row?.[3])}));
+    }
+    return{start:{id:String(s[0]||'2825'),grade:Number(s[1])||90,rec:Boolean(s[2])},view:mode,plan};
   }
-  if(rule.any){
-    for(const condition of rule.any){
-      const found=[...records].reverse().find(record=>record.id===condition.id);
-      if(found && found.grade>=condition.min && (!condition.rec||item.rec))return {valid:true,message:`${meta.title}: valid after ${found.title} with ${found.grade}%${condition.rec?' and recommendation':''}.`};
-      if(found && rule.recommendationAltFor?.includes(condition.id) && item.rec)return {valid:true,message:`${meta.title}: teacher recommendation satisfies the alternate route from ${found.title}.`};
+  // v3 compatibility: retain the original object shape while discarding executable/prototype data.
+  return{start:data.start||{},view:data.view,plan:data.plan||{}};
+}
+function safeProfile(profile={}){
+  const id=Object.prototype.hasOwnProperty.call(SIM.starts,String(profile.id))?String(profile.id):'2825';
+  const grade=Math.max(0,Math.min(100,Number(profile.grade)||90));
+  return{id,grade,rec:Boolean(profile.rec)};
+}
+function applyPlanData(raw,{announce=false}={}){
+  const data=expandPlan(raw),profile=safeProfile(data.start);
+  startCourse.value=profile.id;startGrade.value=String(profile.grade);startRec.checked=profile.rec;
+  state.view=['standard','accelerated','all'].includes(data.view)?data.view:'standard';
+  state.plan={9:[],10:[],11:[],12:[]};state.openEditor=null;
+  for(const year of YEARS){
+    const rows=Array.isArray(data.plan?.[year])?data.plan[year].slice(0,32):[];
+    for(const rawItem of rows){
+      const c=SIM.get(String(rawItem?.id||''));
+      if(!c||!c.grades.includes(year))continue;
+      const allowed=SIM.allowedStarts(c);if(!allowed.length)continue;
+      const requested=Number(rawItem.start),slot=allowed.includes(requested)?requested:allowed[0];
+      const item={instance:uid(),id:c.id,year,start:slot,grade:Math.max(0,Math.min(100,Number(rawItem.grade)||83)),rec:Boolean(rawItem.rec)};
+      if(!SIM.conflicts(state.plan,item).length)state.plan[year].push(item);
     }
   }
-  return {valid:false,message:`${meta.title}: prerequisite not satisfied. Required: ${rule.text}`};
+  if(announce)note('Shared marking-period plan loaded.');
+  return true;
 }
-function verifyPlan() {
-  const validations=[];
-  for(const year of [9,10,11,12])state.plan[year].forEach((item,index)=>validations.push({item,year,...validateItem(item,year,index)}));
-  document.querySelectorAll('.plan-course').forEach(card=>card.classList.remove('is-valid','is-invalid'));
-  validations.forEach(result=>{
-    const card=document.querySelector(`[data-instance="${result.item.instance}"]`); card?.classList.add(result.valid?'is-valid':'is-invalid');
-    const status=card?.querySelector(`[data-status-for="${result.item.instance}"]`); if(status){status.className=`transition-status ${result.valid?'valid':'invalid'}`;status.textContent=result.valid?'Valid transition':'Needs attention';}
-  });
-  if(!validations.length){results.innerHTML='<div class="empty-validation"><span>→</span><div><h3>Add courses before validating.</h3><p>The starting course alone is not a four-year sequence.</p></div></div>';return;}
-  const invalid=validations.filter(item=>!item.valid);
-  results.innerHTML=`<div class="validation-summary"><span>${invalid.length?'!':'✓'}</span><div><h3>${invalid.length?`${invalid.length} transition${invalid.length===1?'':'s'} need attention.`:'Every documented transition is valid.'}</h3><p>${invalid.length?'Review the explanations below and adjust the plan.':'The ordered plan satisfies the prerequisites encoded from the supplied district documents.'}</p></div></div><ul class="validation-list">${validations.map(item=>`<li class="${item.valid?'valid':'invalid'}"><strong>Grade ${item.year}: ${esc(course(item.item.id).title)}</strong><br>${esc(item.message)}</li>`).join('')}</ul>`;
+function persist(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(compactPlan()))}catch(error){/* Storage may be unavailable in private/local-file contexts. */}
 }
-
-function serializePlan() { return {v:1,start:{id:startCourse.value,grade:Number(startGrade.value),rec:startRec.checked},plan:state.plan}; }
-function encodePlan(data) { return btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
-function decodePlan(value) { return JSON.parse(decodeURIComponent(escape(atob(value.replace(/-/g,'+').replace(/_/g,'/'))))); }
-async function sharePlan() {
-  const url=new URL(location.href);url.search='';url.searchParams.set('plan',encodePlan(serializePlan()));
-  const data={title:'CB West four-year mathematics plan',text:'Open this shareable CB West mathematics sequence.',url:url.toString()};
-  try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard)await navigator.clipboard.writeText(data.url);else{const input=document.createElement('textarea');input.value=data.url;document.body.append(input);input.select();document.execCommand('copy');input.remove();}notify('Shareable plan link copied.');}catch(error){if(error.name!=='AbortError')notify('Use the address bar to copy this plan link.');}
+function load(){
+  const q=new URLSearchParams(location.search).get('plan');
+  if(q){
+    try{applyPlanData(decode(q),{announce:true});persist();return}
+    catch(error){note('This plan link could not be read. Your saved plan was not changed.');return}
+  }
+  try{const saved=localStorage.getItem(STORAGE_KEY);if(saved)applyPlanData(JSON.parse(saved))}catch(error){/* Ignore unavailable or corrupt local storage. */}
 }
-function loadSharedPlan() {
-  const params=new URLSearchParams(location.search); const encoded=params.get('plan');
-  if(encoded){try{const data=decodePlan(encoded);if(data?.plan){state.plan={9:data.plan[9]||[],10:data.plan[10]||[],11:data.plan[11]||[],12:data.plan[12]||[]};startCourse.value=data.start?.id||'2825';startGrade.value=data.start?.grade||90;startRec.checked=Boolean(data.start?.rec);notify('Shared four-year plan loaded.');}}catch{notify('This shared plan link could not be read.');}}
-  const add=params.get('add');if(add&&course(add)){const preferred=course(add).grades[0];addCourse(add,preferred);}
+function createShareUrl(){
+  const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('plan',encode(compactPlan()));
+  const value=url.toString();
+  if(value.length>4096)throw new Error('The plan is too large to share safely.');
+  return value;
 }
-
-pool?.addEventListener('click',event=>{const button=event.target.closest('[data-add-course]');if(!button)return;const card=button.closest('.pool-course');addCourse(button.dataset.addCourse,card.querySelector('select').value);});
-pool?.addEventListener('dragstart',event=>{const card=event.target.closest('[data-pool-id]');if(card){state.dragged={type:'pool',id:card.dataset.poolId};event.dataTransfer.effectAllowed='copy';}});
-board?.addEventListener('dragstart',event=>{const card=event.target.closest('[data-instance]');if(card){state.dragged={type:'plan',instance:card.dataset.instance};event.dataTransfer.effectAllowed='move';}});
-board?.addEventListener('dragover',event=>{event.preventDefault();event.target.closest('.year-dropzone')?.classList.add('is-over');});
-board?.addEventListener('dragleave',event=>event.target.closest('.year-dropzone')?.classList.remove('is-over'));
-board?.addEventListener('drop',event=>{event.preventDefault();document.querySelectorAll('.year-dropzone').forEach(z=>z.classList.remove('is-over'));const zone=event.target.closest('.year-dropzone');if(!zone||!state.dragged)return;const year=Number(zone.dataset.year);const targetCard=event.target.closest('[data-instance]');const index=targetCard?[...zone.querySelectorAll('[data-instance]')].indexOf(targetCard):null;if(state.dragged.type==='pool')addCourse(state.dragged.id,year);else moveInstance(state.dragged.instance,year,index);state.dragged=null;});
-board?.addEventListener('change',event=>{if(event.target.matches('[data-grade-for]')){const found=findInstance(event.target.dataset.gradeFor);if(found)found.item.grade=Number(event.target.value);}if(event.target.matches('[data-rec-for]')){const found=findInstance(event.target.dataset.recFor);if(found)found.item.rec=event.target.checked;}});
-board?.addEventListener('click',event=>{let button=event.target.closest('button');if(!button)return;const instance=button.dataset.remove||button.dataset.moveUp||button.dataset.moveDown||button.dataset.moveLeft||button.dataset.moveRight;if(!instance)return;const found=findInstance(instance);if(!found)return;if(button.dataset.remove){state.plan[found.year].splice(found.index,1);renderPlan();return;}if(button.dataset.moveUp&&found.index>0)moveInstance(instance,found.year,found.index-1);if(button.dataset.moveDown&&found.index<state.plan[found.year].length-1)moveInstance(instance,found.year,found.index+1);if(button.dataset.moveLeft&&found.year>9)moveInstance(instance,found.year-1);if(button.dataset.moveRight&&found.year<12)moveInstance(instance,found.year+1);});
-builderSearch?.addEventListener('input',()=>{const q=builderSearch.value.trim().toLowerCase();document.querySelectorAll('.pool-course').forEach(card=>card.hidden=!card.textContent.toLowerCase().includes(q));});
-document.querySelector('#builder-clear')?.addEventListener('click',()=>{state.plan={9:[],10:[],11:[],12:[]};renderPlan();results.innerHTML='<div class="empty-validation"><span>✓</span><div><h3>Ready when you are.</h3><p>Place courses in the plan, then select “Verify prerequisites.”</p></div></div>';});
-document.querySelector('#builder-verify')?.addEventListener('click',verifyPlan);
-document.querySelector('#builder-share')?.addEventListener('click',sharePlan);
-
-renderStartGrades();renderPool();loadSharedPlan();renderPlan();
+async function copyText(value){
+  if(window.isSecureContext&&navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(value);return true}catch(error){/* Fall through. */}}
+  const field=document.createElement('textarea');field.value=value;field.setAttribute('readonly','');field.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.append(field);field.focus();field.select();field.setSelectionRange(0,field.value.length);
+  let copied=false;try{copied=Boolean(document.execCommand?.('copy'))}catch(error){copied=false}field.remove();return copied;
+}
+function manualShare(value){
+  let dialog=document.querySelector('#share-plan-dialog');
+  if(!dialog){
+    dialog=document.createElement('dialog');dialog.id='share-plan-dialog';dialog.className='impact-dialog';dialog.innerHTML='<div class="impact-dialog-head"><p class="eyebrow">Share Plan</p><h2>Copy this plan link</h2></div><p>Automatic clipboard access is unavailable. Select the link and press Ctrl+C.</p><label><span class="sr-only">Shareable plan link</span><textarea readonly rows="5" style="width:100%"></textarea></label><div class="impact-dialog-actions"><button type="button" data-close-share>Close</button></div>';document.body.append(dialog);dialog.querySelector('[data-close-share]').addEventListener('click',()=>dialog.close());
+  }
+  const field=dialog.querySelector('textarea');field.value=value;dialog.showModal?.();field.focus();field.select();
+}
+async function share(){
+  try{
+    const value=createShareUrl();
+    document.querySelector('#builder-share')?.setAttribute('data-last-share-url',value);
+    const copied=await copyText(value);
+    if(copied)note('Compact shareable plan link copied.');else{manualShare(value);note('Select and copy the shareable plan link.');}
+  }catch(error){note(error.message||'A share link could not be created safely.');}
+}
+function buildPdfReport(){
+  const profile=start(),credits=creditAllocation(),validation=SIM.validate(state.plan,profile),bad=validation.filter(result=>!result.ok),options=SIM.classifyOptions(state.plan,profile,'all');
+  const optional=[...options.now,...options.later,...options.doubling].filter(option=>option.year).slice(0,8).map(option=>`${option.course.title} - earliest Grade ${option.year}${options.doubling.includes(option)?' through a sequential double-up':''}`);
+  return{
+    generatedOn:new Intl.DateTimeFormat('en-US',{year:'numeric',month:'long',day:'numeric'}).format(new Date()),
+    startingPoint:SIM.starts[profile.id]||SIM.get(profile.id)?.title||profile.id,
+    startingDetail:`Final grade ${profile.grade}%${profile.rec?' | recommendation / placement approval documented':''}`,
+    mathCredits:fmtCredit(credits.mathGraduationCredits),minimumMet:credits.mathGraduationCredits>=4,
+    creditNote:`${fmtCredit(credits.mathCourseCredits)} mathematics course credits plus ${fmtCredit(credits.appliedCsCredits)} of ${fmtCredit(credits.csCredits)} Computer Science credits apply toward the four-credit minimum. Total scheduled credit: ${fmtCredit(credits.totalCourseCredits)}. Computer Science contribution is capped at 1.0; SAT/ACT Math Prep is elective credit only.`,
+    grades:YEARS.map(year=>({year,eligibleCredits:fmtCredit(credits.byGrade[year].eligible),courses:(state.plan[year]||[]).slice().sort((a,b)=>a.start-b.start).map(item=>{const c=SIM.get(item.id);return{title:c.title,start:item.start,end:SIM.end(item),credits:c.credits,type:c.type}})})),
+    valid:bad.length===0,validationSummary:bad.length?`${bad.length} issue${bad.length===1?'':'s'} require attention before course selection.`:'Published prerequisites and established local scheduling rules are satisfied.',
+    validationItems:bad.map(result=>`${result.item?SIM.get(result.item.id).title:result.pairing?`Grade ${result.year} pairing`:`Grade ${result.year} requirement`}: ${(result.issues||[]).join(' ')}`),
+    optionalCourses:optional,reopenUrl:createShareUrl(),reopenLabel:'Use the embedded link below to reopen this exact marking-period plan in Build My Plan.'
+  };
+}
+function downloadPdf(){
+  if(!window.CBWestPlanPDF){note('The PDF generator did not load. Refresh and try again.');return}
+  try{const report=buildPdfReport();window.CBWestPlanPDF.download(report);note('Four-year plan PDF downloaded.')}catch(error){note(error.message||'The PDF could not be generated.');}
+}
+function view(v){state.view=v;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));persist();renderPool();renderBoard()}
+startGrade.innerHTML=opts(90);load();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===state.view));renderPool();renderBoard();document.querySelector('#builder-search')?.addEventListener('input',renderPool);startCourse.addEventListener('change',()=>{let removed=0;for(const y of YEARS){const before=state.plan[y].length;state.plan[y]=state.plan[y].filter(i=>!SIM.isBackwardAgainst(i.id,start(),[]));removed+=before-state.plan[y].length}if(state.openEditor&&!Object.values(state.plan).flat().some(i=>i.instance===state.openEditor))state.openEditor=null;persist();renderPool();renderBoard();note(removed?`${removed} backward course${removed===1?' was':'s were'} removed for the new starting point.`:'Starting point updated.');});startGrade.addEventListener('change',()=>{persist();renderPool();renderBoard()});startRec.addEventListener('change',()=>{persist();renderPool();renderBoard()});pool.addEventListener('click',e=>{const why=e.target.closest('[data-library-why]');if(why){const panel=document.querySelector(`#library-why-${why.dataset.libraryWhy}`),open=panel.hidden;panel.hidden=!open;why.setAttribute('aria-expanded',String(open));return}const b=e.target.closest('[data-add]');if(b)requestAdd(b.dataset.add,b.closest('.pool-course').querySelector('select').value)});pool.addEventListener('dragstart',e=>{const c=e.target.closest('[data-pool-id]');if(c)state.dragged={type:'pool',id:c.dataset.poolId}});board.addEventListener('dragstart',e=>{const c=e.target.closest('[data-instance]');if(c)state.dragged={type:'plan',instance:c.dataset.instance}});board.addEventListener('dragover',e=>{e.preventDefault();markDropCell(e)});board.addEventListener('dragleave',e=>{if(!board.contains(e.relatedTarget))document.querySelectorAll('.mp-cell.is-over').forEach(x=>x.classList.remove('is-over'))});board.addEventListener('drop',e=>{e.preventDefault();const c=resolveDropCell(e);document.querySelectorAll('.mp-cell.is-over').forEach(x=>x.classList.remove('is-over'));if(!c||!state.dragged)return;const dragged=state.dragged;state.dragged=null;dragged.type==='pool'?requestAdd(dragged.id,Number(c.dataset.year),Number(c.dataset.start)):move(dragged.instance,Number(c.dataset.year),Number(c.dataset.start))});board.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.edit){state.openEditor=state.openEditor===b.dataset.edit?null:b.dataset.edit;renderBoard();if(state.openEditor)setTimeout(()=>document.querySelector(`[data-editor-for=\"${state.openEditor}\"] select`)?.focus(),0);return}if(b.dataset.closeEditor){state.openEditor=null;renderBoard();setTimeout(()=>document.querySelector(`[data-edit=\"${b.dataset.closeEditor}\"]`)?.focus(),0);return}const x=b.dataset.remove||b.dataset.earlier||b.dataset.later;if(!x)return;const f=find(x);if(b.dataset.remove){if(state.openEditor===x)state.openEditor=null;if(SIM.requiresAcademicGrade9Pair(start())&&['2540','2640'].includes(f.item.id)){note('This course is required by the local Grade 9 Algebra 1A → Algebra 1B placement rule.');return}state.plan[f.year].splice(f.index,1);persist();renderBoard();renderPool()}else{const c=SIM.get(f.item.id),starts=SIM.allowedStarts(c),idx=starts.indexOf(f.item.start),target=b.dataset.earlier?starts[idx-1]:starts[idx+1];if(target)move(x,f.year,target);else note('No additional valid start time in that direction.')}});board.addEventListener('change',e=>{const f=find(e.target.dataset.grade||e.target.dataset.rec);if(f){e.target.dataset.grade?f.item.grade=+e.target.value:f.item.rec=e.target.checked;persist();renderPool();renderMp1Opportunities()}});document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.view)));document.querySelector('#builder-verify').addEventListener('click',verify);document.querySelector('#builder-clear').addEventListener('click',()=>{state.plan={9:[],10:[],11:[],12:[]};state.openEditor=null;persist();renderBoard();renderPool()});document.querySelector('#builder-share').addEventListener('click',share);document.querySelector('#builder-download')?.addEventListener('click',downloadPdf);document.querySelector('#impact-cancel')?.addEventListener('click',()=>{state.pendingChange=null;document.querySelector('#impact-dialog')?.close()});document.querySelector('#impact-confirm')?.addEventListener('click',()=>{const change=state.pendingChange;state.pendingChange=null;document.querySelector('#impact-dialog')?.close();if(change)add(change.id,change.year,change.startMp)});document.querySelector('#impact-dialog')?.addEventListener('click',e=>{if(e.target.id==='impact-dialog'){state.pendingChange=null;e.target.close()}});document.querySelector('#mp1-opportunities')?.addEventListener('click',e=>{const b=e.target.closest('[data-opportunity-add]');if(b)requestAdd(b.dataset.opportunityAdd,b.dataset.year,1)});window.CBWestBlockBuilder={state,add,move,verify,serialize,compactPlan,encode,decode,expandPlan,createShareUrl,applyPlanData,persist,view,renderBoard,requestedPlacement,previewImpact,resolveDropCell,creditAllocation,buildPdfReport,downloadPdf};
